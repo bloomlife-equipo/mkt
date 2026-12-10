@@ -243,7 +243,7 @@ function vInicio(){
  const atajos=(S.config.atajos?.lista||[]).filter(a=>safeUrl(a.url));
  const add=(h,a)=>`<div class="row between"><h2>${h}</h2><button class="btn sm ghost" ${a}>Agregar</button></div>`;
  return `<section class="hero"><h1 class="disp"><span>Hola,</span><span>equipo Bloom Life</span></h1><p class="sub">Lo que se mueve en Bloom Life hoy, ${dow(hoy)} ${fLong(hoy)}.</p>${LINES}
-  <div class="acts row"><button class="btn pri" data-new="redes">Nueva pieza</button><button class="btn" data-new="ads">Pedido de ads</button><button class="btn" data-new="reuniones">Agendar reunión</button></div></section>
+  <div class="acts row"><button class="btn" data-new="redes">Nueva pieza</button><button class="btn" data-new="ads">Pedido de ads</button><button class="btn" data-new="reuniones">Agendar reunión</button></div></section>
  <div class="kpis">
   <button class="kpi hot" data-tab="objetivos"><b>${obj.filter(o=>o.estado==='Logrado').length}/${obj.length}</b><span>Objetivos de ${MES[+mes.slice(5)-1]} logrados</span></button>
   <button class="kpi" data-tab="disenos"><b>${open('disenos').length}</b><span>Diseños aparte en curso</span></button>

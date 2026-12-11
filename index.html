@@ -233,7 +233,8 @@ const arr=c=>Object.entries(S[c]).map(([id,v])=>({id,...v}));
 const TEAM=()=>(S.config.equipo?.lista||[]).filter(x=>x.mail);
 const TEAM_MAILS=()=>TEAM().map(x=>x.mail);
 const NAMES=()=>(S.config.equipo?.lista||[]).map(x=>x.nombre).filter(Boolean);
-const meName=()=>{if(!S.user)return '';const p=(S.config.equipo?.lista||[]).find(x=>[x.mail,...(x.otros||[])].some(y=>y&&y.toLowerCase()===S.user));return p?p.nombre:''};
+const yo=()=>{try{return localStorage.getItem('bl_yo')||''}catch(e){return ''}};
+const meName=()=>{if(!S.user)return NAMES().includes(yo())?yo():'';const p=(S.config.equipo?.lista||[]).find(x=>[x.mail,...(x.otros||[])].some(y=>y&&y.toLowerCase()===S.user));return p?p.nombre:''};
 const same=(a,b)=>JSON.stringify(a??'')===JSON.stringify(b??'');
 const rmFiles=ids=>{ids=(ids||[]).filter(Boolean);if(S.db&&ids.length)S.db.storage.from('archivos').remove(ids).catch(()=>{})};
 const who=m=>{const k=String(m).toLowerCase();const p=(S.config.equipo?.lista||[]).find(x=>[x.mail,...(x.otros||[])].some(y=>y&&y.toLowerCase()===k));return p?p.nombre:k.split('@')[0]};
@@ -273,7 +274,7 @@ function render(){
  nav();
  if(S.booting){$('#main').innerHTML='<p class="empty">Cargando el espacio del equipo…</p>';return}
  if(S.login){$('#main').innerHTML=vLogin();return}
- if(S.user)S.me=meName();
+ S.me=meName();
  const v={inicio:vInicio,mio:vMio,objetivos:vObjetivos,influencers:vInfluencers,reuniones:vReuniones,documentos:vDocumentos,accesos:vAccesos,ajustes:vAjustes}[S.tab]||(()=>vBoard(S.tab));
  const banner=S.db?'':`<div class="note"><b>Sin conexión.</b> No se pudo conectar con la base de datos: lo que cargues ahora no se guarda. Revisá tu internet y recargá la página.</div>`;
  $('#main').innerHTML=banner+subnav()+v();
@@ -301,10 +302,12 @@ function mine(){
 function vMio(){
  const hoy=today(),wk=addDays(hoy,7);
  const head=`<h1 class="disp">Lo mío</h1>`;
- if(!S.me)return head+`<div class="card"><p class="empty">No encuentro tu mail${S.user?' ('+esc(S.user)+')':''} en la lista del equipo. Sumalo en Ajustes → Mails del equipo para ver acá lo que tenés asignado.</p></div>`;
+ if(!S.me&&S.user)return head+`<div class="card"><p class="empty">No encuentro tu mail (${esc(S.user)}) en la lista del equipo. Sumalo en Ajustes → Mails del equipo para ver acá lo que tenés asignado.</p></div>`;
+ if(!S.me)return head+`<div class="card" style="max-width:460px"><h2>¿Quién sos?</h2><p class="m" style="margin-top:-6px">Elegí tu nombre para ver lo que tenés asignado. Queda guardado en este navegador.</p><label class="fil"><select data-yo><option value="">Elegí…</option>${NAMES().map(n=>`<option>${esc(n)}</option>`).join('')}</select></label></div>`;
  const xs=mine().sort((a,b)=>(a.fecha||'9').localeCompare(b.fecha||'9'));
+ const cambiar=S.user?'':` <button class="btn sm ghost" data-yo-clear>No soy ${esc(S.me)}</button>`;
  const grp=[['Atrasado',x=>x.fecha&&x.fecha<hoy],['Esta semana',x=>x.fecha&&x.fecha>=hoy&&x.fecha<=wk],['Más adelante',x=>x.fecha&&x.fecha>wk],['Sin fecha',x=>!x.fecha]];
- return head+`<p class="sub">Lo que tenés asignado, ${esc(S.me)}: piezas, pedidos, acciones, objetivos e influencers. Lo atrasado va primero.</p>
+ return head+`<p class="sub">Lo que tenés asignado, ${esc(S.me)}: piezas, pedidos, acciones, objetivos e influencers. Lo atrasado va primero.${cambiar}</p>
  ${xs.length?`<div class="grid g2">${grp.map(([t,f])=>{const ys=xs.filter(f);return ys.length?`<div class="card"><h2>${t} <span class="m">${ys.length}</span></h2><div class="list">${ys.map(({k,x,why,fecha})=>`<div class="li click" data-open="${k}" data-id="${esc(x.id)}"><div><div class="t">${esc(x.titulo||x.nombre)}</div><div class="m">${esc(why)}${x.estado?' · '+esc(x.estado):''}</div></div>${fecha?`<span class="pill ${fecha<hoy?'s-late':''}">${fShort(fecha)}</span>`:''}</div>`).join('')}</div></div>`:''}).join('')}</div>`
  :'<div class="card"><p class="empty">No tenés nada asignado. Cuando alguien te ponga como responsable de una pieza, pedido o acción, aparece acá.</p></div>'}`;
 }
@@ -542,6 +545,7 @@ document.addEventListener('click',async e=>{
  if(!t.closest('#main'))return;
  if(el=t.closest('[data-go]')){go(el.dataset.go);return}
  if(el=t.closest('[data-clrfil]')){const k=el.dataset.clrfil;delete S.fil[k+'_resp'];delete S.fil[k+'_prod'];render();return}
+ if(el=t.closest('[data-yo-clear]')){try{localStorage.removeItem('bl_yo')}catch(err){}render();return}
  if(el=t.closest('[data-resend]')){S.sent='';render();return}
  if(el=t.closest('[data-logout]')){S.db?.auth.signOut();return}
  if(el=t.closest('[data-mv]')){e.stopPropagation();const k=el.dataset.k,x=S[k][el.dataset.id],est=M[k].est;const i=est.indexOf(x.estado)+Number(el.dataset.mv);
@@ -559,7 +563,7 @@ document.addEventListener('click',async e=>{
  if(el=t.closest('[data-mes]')){S.mes=shiftMonth(S.mes,+el.dataset.mes);render();return}
  if(el=t.closest('.kpi[data-tab]')){go(el.dataset.tab==='marketing'?'mkt':el.dataset.tab);return}
 });
-$('#main').addEventListener('change',e=>{const t=e.target;if(t.dataset.fil!==undefined){S.fil[t.dataset.fil]=t.value;render()}else if(t.dataset.inf!==undefined){S.infFil=t.value;render()}});
+$('#main').addEventListener('change',e=>{const t=e.target;if(t.dataset.yo!==undefined){try{localStorage.setItem('bl_yo',t.value)}catch(err){}render();return}if(t.dataset.fil!==undefined){S.fil[t.dataset.fil]=t.value;render()}else if(t.dataset.inf!==undefined){S.infFil=t.value;render()}});
 $('#main').addEventListener('submit',async e=>{
  if(e.target.id==='lf'){e.preventDefault();await sendLink();return}
  if(e.target.id!=='cf')return;e.preventDefault();
@@ -591,7 +595,7 @@ async function startApp(session){
  if(S.started)return;S.started=true;
  S.user=(session?.user?.email||'').toLowerCase();
  /* Si la base ya tiene la lista de acceso, se chequea que el mail esté. Si la función no existe todavía, se sigue. */
- const {data:ok,error:accErr}=await sb.rpc('es_del_equipo');
+ const {data:ok,error:accErr}=session?await sb.rpc('es_del_equipo'):{data:true,error:null};
  if(!accErr&&ok===false){S.started=false;S.loginMsg='Ese mail ('+S.user+') no está en la lista del equipo. Pedile a alguien del equipo que lo sume en Ajustes.';await sb.auth.signOut();return}
  S.login=false;S.booting=true;render();
  S.assets={upload:async f=>{const path=`${Date.now()}-${f.name.replace(/[^\w.\-]+/g,'_')}`;const {error}=await sb.storage.from('archivos').upload(path,f,{contentType:f.type||undefined});if(error)throw{code:/size|large/i.test(error.message)?'too_large':'error',message:error.message};return{id:path,contentType:f.type}}};
@@ -615,7 +619,12 @@ async function startApp(session){
   if(session&&!S.started)setTimeout(()=>startApp(session),0);
  });
  const {data:{session}}=await sb.auth.getSession();
- if(session)startApp(session);else{S.booting=false;S.login=true;render()}
+ if(session){startApp(session);return}
+ /* Mientras la base no esté cerrada (falta correr supabase/seguridad.sql), la página funciona abierta como antes.
+    Cuando se corre ese SQL, la función es_del_equipo existe y se pide entrar con el mail. */
+ const {error}=await sb.rpc('es_del_equipo');
+ if(error&&/PGRST202|could not find|does not exist/i.test((error.code||'')+' '+(error.message||'')))startApp(null);
+ else{S.booting=false;S.login=true;render()}
 })();
 }
 </script>

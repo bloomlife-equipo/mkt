@@ -4,7 +4,7 @@ Supabase es el servicio donde la página guarda todo lo que el equipo carga (pie
 
 Hoy el depósito está abierto: cualquiera con el link puede ver, cambiar o borrar todo. El código nuevo ya trae la pantalla para entrar con el mail, pero para que el depósito quede cerrado de verdad hay que hacer estos pasos en el panel de Supabase (proyecto **BLOOM LIFE**). Los hace quien tenga la cuenta de Supabase. Llevan unos 20 minutos.
 
-> **Orden importante:** hacer los pasos 1, 2 y 3, y recién ahí el 4 y el 5, uno atrás del otro. Desde el paso 4 la página vieja deja de mostrar datos hasta que se publica la nueva (paso 5).
+> **Orden importante:** hacer los pasos 1, 2 y 3, y recién al final el 4. La página nueva ya está publicada y funciona abierta, como antes. En el momento en que se corre el paso 4, empieza a pedir el mail para entrar. Si el paso 1 no está hecho, los mails no llegan y nadie puede entrar.
 
 ## 1. Que Supabase pueda mandar los mails de acceso
 
@@ -43,10 +43,6 @@ Esto hace tres cosas:
 - Nadie que no esté en la lista puede crearse una cuenta.
 
 > Si hay algo automático que carga datos en la base (por ejemplo, las reuniones que aparecen como "En Google Calendar"), después de este paso va a dejar de funcionar si usa la clave pública. Tiene que usar la clave secreta (*service_role*), que está en Project Settings → API Keys. Esa clave nunca va en la página.
-
-## 5. Publicar la página nueva
-
-En GitHub, aprobar y unir el pull request de la rama `mejoras-equipo`. GitHub Pages la publica sola en uno o dos minutos.
 
 ## Cómo se entra después
 

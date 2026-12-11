@@ -36,8 +36,9 @@ as $$
 $$;
 
 revoke all on function public.mails_equipo() from public, anon, authenticated;
-revoke all on function public.es_del_equipo() from public, anon;
-grant execute on function public.es_del_equipo() to authenticated;
+revoke all on function public.es_del_equipo() from public;
+-- anon también la puede llamar (devuelve false): así la página sabe que tiene que pedir el login
+grant execute on function public.es_del_equipo() to anon, authenticated;
 
 -- 3) Tabla de datos: se borran los permisos viejos (que dejaban entrar a cualquiera)
 do $$

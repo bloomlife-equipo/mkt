@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""
+Sincroniza Instagram (vía Metricool) con el espacio del equipo.
+
+Uso:
+    python3 sync/instagram.py metricool.json            # aplica los cambios
+    python3 sync/instagram.py metricool.json --prueba   # muestra qué haría, sin guardar
+
+metricool.json trae las filas tal cual las devuelve Metricool (ver sync/LEEME.md):
+    posts               IGPO02, IGPO06, IGPO07, IGPO03, IGPO13, IGPO08, IGPO14, IGPO15, IGPO27
+    reels               IGRE02, IGRE06, IGRE03, IGRE10, IGRE07, IGRE11, IGRE23, IGRE12, IGRE21
+    historias           IGST02, IGST06, IGST07, IGST10
+    competidores        IGCO02, IGCO07, IGCO10
+    posts_competidores  IGCP01, IGCP11, IGCP04, IGCP06, IGCP07, IGCP08
+    reels_competidores  IGCR01, IGCR04, IGCR03, IGCR06, IGCR07, IGCR08
+
+Qué hace:
+1. Cada publicación de @bloomlife.arg se une a la tarea de Redes con la misma fecha de
+   publicación y el mismo formato. Si hay una sola, la tarea queda en Hecho con el link y
+   las métricas. Las que ya estaban unidas actualizan sus métricas.
+2. Las publicaciones que no encuentran tarea quedan en una lista para asignarlas a mano
+   desde la página (Contenido → Redes).
+3. Para cada influencer cargada como competidor en Metricool, busca sus publicaciones que
+   nombran a Bloom Life o usan su código, guarda los resultados y, si estaba Confirmada o
+   con Producto enviado, la pasa a Publicó.
+"""
+import json, os, re, ssl, sys, urllib.request
+from datetime import datetime, timezone, timedelta
+
+SB_URL = os.environ.get('SB_URL', 'https://ttzdyjkmyznemzowqzkj.supabase.co')
+SB_KEY = os.environ.get('SB_KEY', 'sb_publishable_1eYRjmdM66FqVEyp2xqCPA_UYnrbMoA')
+AUTOR = 'Instagram (automático)'
+ART = timezone(timedelta(hours=-3))
+DIAS_SIN_TAREA = 30
+
+
+def _ctx():
+    for f in (os.environ.get('SSL_CERT_FILE'), os.path.expanduser('~/.ccr/ca-bundle.crt')):
+        if f and os.path.exists(f):
+            return ssl.create_default_context(cafile=f)
+    return ssl.create_default_context()
+
+
+def pedir(metodo, ruta, cuerpo=None, extra=None):
+    h = {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json'}
+    h.update(extra or {})
+    datos = json.dumps(cuerpo).encode() if cuerpo is not None else None
+    r = urllib.request.Request(SB_URL + ruta, data=datos, headers=h, method=metodo)
+    ctx = _ctx() if SB_URL.startswith('https') else None
+    with urllib.request.urlopen(r, context=ctx, timeout=60) as resp:
+        t = resp.read().decode()
+        return json.loads(t) if t else None
+
+
+def leer_base():
+    filas, desde = [], 0
+    while True:
+        lote = pedir('GET', f'/rest/v1/registros?select=coleccion,id,data&order=coleccion,id&offset={desde}&limit=1000')
+        filas += lote
+        if len(lote) < 1000:
+            return filas
+        desde += 1000
+
+
+def num(x):
+    try:
+        return int(float(x))
+    except (TypeError, ValueError):
+        return 0
+
+
+def fecha(ts):
+    s = re.sub(r'\D', '', str(ts or ''))
+    return f'{s[:4]}-{s[4:6]}-{s[6:8]}' if len(s) >= 8 else ''
+
+
+def limpiar_usuario(u):
+    return re.sub(r'^@', '', str(u or '').strip().lower()).split('/')[-1]
+
+
+def publicaciones_propias(m):
+    pubs = []
+    for r in m.get('posts', []):
+        ts, url, tipo, texto, likes, com, alc, guard, comp = (r + [''] * 9)[:9]
+        pubs.append({'url': url, 'fecha': fecha(ts), 'ts': str(ts), 'tipo': 'carrusel' if 'CAROUSEL' in str(tipo).upper() else 'post',
+                     'texto': str(texto or '')[:300],
+                     'met': {'likes': num(likes), 'comentarios': num(com), 'alcance': num(alc), 'guardados': num(guard), 'compartidos': num(comp)}})
+    for r in m.get('reels', []):
+        ts, url, texto, likes, com, alc, vistas, guard, comp = (r + [''] * 9)[:9]
+        pubs.append({'url': url, 'fecha': fecha(ts), 'ts': str(ts), 'tipo': 'reel', 'texto': str(texto or '')[:300],
+                     'met': {'likes': num(likes), 'comentarios': num(com), 'alcance': num(alc), 'vistas': num(vistas), 'guardados': num(guard), 'compartidos': num(comp)}})
+    for r in m.get('historias', []):
+        ts, url, tipo, alc = (r + [''] * 4)[:4]
+        pubs.append({'url': url, 'fecha': fecha(ts), 'ts': str(ts), 'tipo': 'historia', 'texto': '', 'met': {'alcance': num(alc)}})
+    return [p for p in pubs if p['url'] and p['fecha']]
+
+
+FORMATO = {'Carrusel': {'carrusel'}, 'Post': {'post', 'carrusel'}, 'Reel': {'reel'}, 'Historia': {'historia'}}
+
+
+def sincronizar(m, filas, hoy=None):
+    hoy = hoy or datetime.now(ART).strftime('%Y-%m-%d')
+    ahora = datetime.now(timezone.utc).isoformat()
+    base = {}
+    for f in filas:
+        base.setdefault(f['coleccion'], {})[f['id']] = f['data'] or {}
+    redes = base.get('redes', {})
+    cambios = {}  # (coleccion, id) -> data
+    informe = {'hechas': [], 'metricas': 0, 'sin_tarea': 0, 'influencers': []}
+
+    def tocar(col, id_, data):
+        data = dict(data)
+        data['igSync'] = ahora
+        cambios[(col, id_)] = data
+        return data
+
+    pubs = publicaciones_propias(m)
+    por_url = {d.get('igUrl'): i for i, d in redes.items() if d.get('igUrl')}
+    sueltas = []
+    for p in sorted(pubs, key=lambda x: x['ts']):
+        if p['url'] in por_url:
+            i = por_url[p['url']]
+            d = cambios.get(('redes', i), redes[i])
+            if d.get('igMet') != p['met']:
+                tocar('redes', i, {**d, 'igMet': p['met']})
+                informe['metricas'] += 1
+            continue
+        candidatas = [i for i, d in redes.items()
+                      if not d.get('igUrl') and i not in por_url.values()
+                      and d.get('publica') == p['fecha'] and p['tipo'] in FORMATO.get(d.get('formato'), set())]
+        if len(candidatas) == 1:
+            i = candidatas[0]
+            d = redes[i]
+            nuevo = {**d, 'igUrl': p['url'], 'igTipo': p['tipo'], 'igFecha': p['fecha'], 'igMet': p['met'],
+                     'estado': 'Hecho', 'entregado': d.get('entregado') or p['fecha'], 'editadoPor': AUTOR, 'actualizado': ahora}
+            tocar('redes', i, nuevo)
+            por_url[p['url']] = i
+            informe['hechas'].append(d.get('titulo', i))
+        elif p['tipo'] != 'historia':
+            sueltas.append({k: p[k] for k in ('url', 'fecha', 'tipo', 'texto', 'met')})
+
+    # Publicaciones sin tarea: se guardan para asignarlas desde la página
+    ig = (base.get('config', {}).get('instagram') or {})
+    ignorados = set(ig.get('ignorados') or [])
+    limite = (datetime.strptime(hoy, '%Y-%m-%d') - timedelta(days=DIAS_SIN_TAREA)).strftime('%Y-%m-%d')
+    vistas = {s['url'] for s in sueltas}
+    previas = [s for s in (ig.get('sinTarea') or []) if s.get('url') not in vistas and s.get('url') not in por_url]
+    sin_tarea = sorted([s for s in sueltas + previas if s['url'] not in ignorados and s['fecha'] >= limite],
+                       key=lambda s: s['fecha'], reverse=True)
+    informe['sin_tarea'] = len(sin_tarea)
+    cambios[('config', 'instagram')] = {**ig, 'sinTarea': sin_tarea, 'ignorados': sorted(ignorados), 'actualizado': ahora}
+
+    # Influencers (cargadas como competidores en Metricool)
+    seg = {limpiar_usuario(r[0]): num(r[1]) for r in m.get('competidores', []) if r}
+    posts_comp = []
+    for clave in ('posts_competidores', 'reels_competidores'):
+        for r in m.get(clave, []):
+            usuario, url, texto, ts, likes, com = (r + [''] * 6)[:6]
+            if url:
+                posts_comp.append({'usuario': limpiar_usuario(usuario), 'url': url, 'texto': str(texto or ''), 'fecha': fecha(ts),
+                                   'likes': num(likes), 'comentarios': num(com), 'tipo': 'reel' if clave.startswith('reels') else 'post'})
+    for i, d in (base.get('influencers') or {}).items():
+        if d.get('estado') == 'Descartada' or d.get('clase') == 'ugc':
+            continue
+        u = limpiar_usuario(d.get('usuario'))
+        if not u or (u not in seg and not any(p['usuario'] == u for p in posts_comp)):
+            continue
+        codigo = str(d.get('codigo') or '').strip().lower()
+        desde = d.get('fechaEnvio') or ''
+        suyas = [p for p in posts_comp if p['usuario'] == u and p['fecha'] >= desde
+                 and (re.search(r'bloom\s*life|bloomlife', p['texto'], re.I) or (codigo and codigo in p['texto'].lower()))]
+        previos = {x['url']: x for x in (d.get('igPosts') or [])}
+        for p in suyas:
+            previos[p['url']] = {k: p[k] for k in ('url', 'fecha', 'tipo', 'likes', 'comentarios')}
+        posts = sorted(previos.values(), key=lambda x: x['fecha'])
+        nuevo = {**d, 'igPosts': posts}
+        if u in seg and seg[u]:
+            nuevo['seguidores'] = seg[u]
+        if posts and d.get('estado') in ('Confirmada', 'Producto enviado'):
+            nuevo.update({'estado': 'Publicó', 'fechaPub': d.get('fechaPub') or posts[0]['fecha'], 'linkPub': d.get('linkPub') or posts[0]['url'],
+                          'editadoPor': AUTOR, 'actualizado': ahora})
+        if nuevo != d:
+            tocar('influencers', i, nuevo)
+            informe['influencers'].append(d.get('nombre', i))
+    return cambios, informe
+
+
+def guardar(cambios):
+    ahora = datetime.now(timezone.utc).isoformat()
+    filas = [{'coleccion': c, 'id': i, 'data': d, 'actualizado': ahora} for (c, i), d in cambios.items()]
+    for k in range(0, len(filas), 200):
+        pedir('POST', '/rest/v1/registros?on_conflict=coleccion,id', filas[k:k + 200],
+              {'Prefer': 'resolution=merge-duplicates,return=minimal'})
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    m = json.load(open(sys.argv[1], encoding='utf-8'))
+    for k, v in list(m.items()):
+        if isinstance(v, dict) and 'rows' in v:
+            m[k] = v['rows']
+    cambios, inf = sincronizar(m, leer_base())
+    print(f"Tareas marcadas como hechas: {len(inf['hechas'])}" + (f" ({', '.join(inf['hechas'])})" if inf['hechas'] else ''))
+    print(f"Tareas con métricas actualizadas: {inf['metricas']}")
+    print(f"Publicaciones sin tarea para asignar: {inf['sin_tarea']}")
+    print(f"Influencers actualizadas: {len(inf['influencers'])}" + (f" ({', '.join(inf['influencers'])})" if inf['influencers'] else ''))
+    if '--prueba' in sys.argv:
+        print('Modo prueba: no se guardó nada.')
+        return
+    guardar(cambios)
+    print(f'Guardado: {len(cambios)} registros.')
+
+
+if __name__ == '__main__':
+    main()

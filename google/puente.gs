@@ -39,13 +39,15 @@ function doPost(e) {
 function mail_(p) {
   const para = String(p.para || '').trim().toLowerCase();
   if (mailsEquipo_().indexOf(para) < 0) return { ok: false, error: 'Ese mail no está en la lista del equipo.' };
-  MailApp.sendEmail({
+  const opciones = {
     to: para,
     subject: String(p.asunto || 'Aviso del espacio del equipo').slice(0, 200),
     htmlBody: String(p.html || ''),
-    name: p.de ? String(p.de).slice(0, 60) + ' · Bloom Life' : REMITENTE,
-    replyTo: mailsEquipo_().indexOf(String(p.responderA || '').toLowerCase()) >= 0 ? String(p.responderA) : ''
-  });
+    name: p.de ? String(p.de).slice(0, 60) + ' · Bloom Life' : REMITENTE
+  };
+  const responder = String(p.responderA || '').trim().toLowerCase();
+  if (responder && mailsEquipo_().indexOf(responder) >= 0) opciones.replyTo = responder;
+  MailApp.sendEmail(opciones);
   return { ok: true };
 }
 

@@ -581,7 +581,7 @@ function mailHTML(intro,titulo,filas,texto,tab){
 }
 async function mandar(nombre,asunto,html){
  const to=mailDe(nombre);if(!to||!puenteOk())return;
- const r=await puente({accion:'mail',para:to,asunto,html});if(r?.ok)toast('Le avisamos por mail a '+nombre);
+ const r=await puente({accion:'mail',para:to,asunto,html,de:S.me||'',responderA:mailDe(S.me)});if(r?.ok)toast('Le avisamos por mail a '+nombre);
 }
 function avisarTarea(col,id,v,prev){
  if(!puenteOk())return;

@@ -43,7 +43,8 @@ function mail_(p) {
     to: para,
     subject: String(p.asunto || 'Aviso del espacio del equipo').slice(0, 200),
     htmlBody: String(p.html || ''),
-    name: REMITENTE
+    name: p.de ? String(p.de).slice(0, 60) + ' · Bloom Life' : REMITENTE,
+    replyTo: mailsEquipo_().indexOf(String(p.responderA || '').toLowerCase()) >= 0 ? String(p.responderA) : ''
   });
   return { ok: true };
 }

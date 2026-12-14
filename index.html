@@ -84,6 +84,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .hero svg.lines{position:absolute;right:0;top:0;height:100%;width:min(55%,560px);pointer-events:none}
 .hero .acts{position:relative;margin-top:18px}
 .hero .lg-icon{position:absolute;right:clamp(16px,6vw,90px);top:50%;transform:translateY(-50%);width:clamp(110px,16vw,190px);height:clamp(110px,16vw,190px);color:#f2ec9b;opacity:.7}
+#printArea{display:none}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block;color:#111;background:#fff;padding:0}#printArea .kpis{grid-template-columns:repeat(4,1fr)}#printArea .kpi{border:1px solid #ccc}#printArea .kpi.hot{background:#f2ec9b}#printArea .hint{display:none}#printArea table{font-size:12px}@page{margin:16mm}}
+.res h3{font-size:15px;margin:0 0 6px}.res ul{margin:4px 0 0;padding-left:18px}
 @media(max-width:600px){.hero .lg-icon{top:22px;transform:none;width:70px;height:70px;opacity:.5}.hero svg.lines{opacity:.5}}
 .hero .btn{border-color:#1a2e20;color:#1a2e20}.hero .btn.pri{background:#1a2e20;color:var(--butter)}
 .hero .btn:hover,.hero .btn:focus-visible{background:#1a2e20;border-color:#1a2e20;color:#f2ec9b;filter:none}
@@ -241,6 +244,7 @@ const who=m=>{const k=String(m).toLowerCase();const p=(S.config.equipo?.lista||[
 async function save(col,id,data){
  const now=new Date().toISOString();
  data={...data,actualizado:now,editadoPor:S.me||S.user||data.editadoPor||''};
+ if(M[col]){if(data.estado===M[col].est.at(-1)){if(!data.entregado)data.entregado=today()}else if(data.entregado){delete data.entregado}}
  if(!S[col][id]&&!data.creadoPor){data.creadoPor=data.editadoPor;data.creado=now}
  if(!S.db){S[col][id]=data;render();return}
  const {error}=await S.db.from('registros').upsert({coleccion:col,id,data,actualizado:new Date().toISOString()});
@@ -289,6 +293,51 @@ function vLogin(){
  <p class="hint" style="margin-top:14px">La sesión se abre en el dispositivo donde tocás el link y queda guardada: no hace falta entrar cada vez.</p></div>`;
 }
 
+/* ---------- RESUMEN DEL MES ---------- */
+const fEnt=x=>x.entregado||x.fecha||(x.actualizado||'').slice(0,10);
+const minTxt=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+(m%60)+' min':''}`:`${m} min`;
+function resumenMes(ym){
+ const me=S.me,hoy=today(),enMes=d=>!!d&&d.slice(0,7)===ym;
+ const p=(S.config.equipo?.lista||[]).find(x=>x.nombre===me)||{};
+ const mails=new Set([p.mail,...(p.otros||[])].filter(Boolean).map(x=>x.toLowerCase()));
+ const piezas=[];
+ ['redes','disenos','ads'].forEach(k=>{const last=M[k].est.at(-1);arr(k).forEach(x=>{if(x.resp===me&&x.estado===last&&enMes(fEnt(x)))piezas.push({k,x,tipo:k==='redes'?(x.formato||'Otro'):k==='disenos'?(x.tipo||'Otro'):'Placa Meta Ads',fecha:fEnt(x)})})});
+ piezas.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ const acciones=arr('mkt').filter(x=>x.resp===me&&x.estado===M.mkt.est.at(-1)&&enMes(fEnt(x))).sort((a,b)=>fEnt(a).localeCompare(fEnt(b)));
+ const reus=arr('reuniones').filter(r=>enMes(r.fecha)&&r.fecha<=hoy&&guests(r).some(m=>mails.has(String(m).toLowerCase()))&&!(r.ausentes||[]).some(a=>a.nombre===me)).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));
+ const porTipo={};piezas.forEach(x=>porTipo[x.tipo]=(porTipo[x.tipo]||0)+1);
+ const pres=reus.filter(r=>r.modo==='Presencial'),onl=reus.filter(r=>r.modo!=='Presencial');
+ const mins=rs=>rs.reduce((s,r)=>s+(DUR[r.duracion]||60),0);
+ return{ym,me,piezas,acciones,reus,porTipo:Object.entries(porTipo).sort((a,b)=>b[1]-a[1]),onl:onl.length,pres:pres.length,minOnl:mins(onl),minPres:mins(pres)};
+}
+function resumenHTML(R){
+ const mesT=fMes(R.ym).replace(/^./,c=>c.toUpperCase()),t=`Resumen de trabajo · Bloom Life · ${mesT}`;
+ return `<div class="res"><h2 style="font-size:22px">${esc(t)}</h2><p class="m" style="margin-top:-6px">${esc(R.me)} · lo entregado y las reuniones del mes</p>
+ <div class="kpis"><div class="kpi hot"><b>${R.piezas.length}</b><span>Piezas entregadas</span></div><div class="kpi"><b>${R.reus.length}</b><span>Reuniones (${R.onl} online · ${R.pres} presenciales)</span></div><div class="kpi"><b>${esc(minTxt(R.minOnl+R.minPres))}</b><span>En reuniones</span></div>${R.acciones.length?`<div class="kpi"><b>${R.acciones.length}</b><span>Acciones de marketing</span></div>`:''}</div>
+ ${R.piezas.length?`<h3>Piezas por tipo</h3><div class="tbl"><table><thead><tr><th>Tipo de pieza</th><th class="num">Cantidad</th></tr></thead><tbody>${R.porTipo.map(([k,n])=>`<tr><td>${esc(k)}</td><td class="num">${n}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="num"><b>${R.piezas.length}</b></td></tr></tbody></table></div>
+ <h3 style="margin-top:16px">Detalle de lo entregado</h3><div class="tbl"><table><thead><tr><th>Fecha</th><th>Pieza</th><th>Tipo</th><th>Producto</th></tr></thead><tbody>${R.piezas.map(({x,tipo,fecha})=>`<tr><td style="white-space:nowrap">${fShort(fecha)}</td><td>${esc(x.titulo)}</td><td>${esc(tipo)}</td><td>${esc(x.producto||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No hay piezas tuyas marcadas como entregadas en este mes.</p>'}
+ ${R.acciones.length?`<h3 style="margin-top:16px">Acciones de marketing</h3><ul>${R.acciones.map(a=>`<li>${fShort(fEnt(a))} · ${esc(a.titulo)}</li>`).join('')}</ul>`:''}
+ <h3 style="margin-top:16px">Reuniones</h3>${R.reus.length?`<div class="tbl"><table><thead><tr><th>Fecha</th><th>Reunión</th><th>Modalidad</th><th class="num">Duración</th></tr></thead><tbody>${R.reus.map(r=>`<tr><td style="white-space:nowrap">${fShort(r.fecha)}</td><td>${esc(r.titulo)}</td><td>${r.modo==='Presencial'?'Presencial':'Online'}</td><td class="num">${esc(r.duracion||'1 h')}</td></tr>`).join('')}</tbody></table></div><p class="m">Online: ${R.onl} (${esc(minTxt(R.minOnl))}) · Presenciales: ${R.pres} (${esc(minTxt(R.minPres))})</p>`:'<p class="empty">No hay reuniones del mes con tu mail invitado.</p>'}
+ <p class="hint">Cuenta como entregado lo que tiene tu nombre en Responsable y está en la última columna (Hecho, Aprobado o Hecha).</p></div>`;
+}
+function resumenTexto(R){
+ const L=[`Resumen de trabajo · Bloom Life · ${fMes(R.ym).replace(/^./,c=>c.toUpperCase())}`,`${R.me}`,'',`Piezas entregadas: ${R.piezas.length}`,...R.porTipo.map(([k,n])=>`• ${k}: ${n}`),'',`Reuniones: ${R.reus.length} (${R.onl} online · ${R.pres} presenciales) · ${minTxt(R.minOnl+R.minPres)}`];
+ if(R.piezas.length){L.push('','Detalle:');R.piezas.forEach(({x,tipo,fecha})=>L.push(`• ${fShort(fecha)} · ${x.titulo} (${tipo}${x.producto?' · '+x.producto:''})`))}
+ if(R.acciones.length){L.push('','Acciones de marketing:');R.acciones.forEach(a=>L.push(`• ${fShort(fEnt(a))} · ${a.titulo}`))}
+ if(R.reus.length){L.push('','Reuniones:');R.reus.forEach(r=>L.push(`• ${fShort(r.fecha)} · ${r.titulo} · ${r.modo==='Presencial'?'Presencial':'Online'} · ${r.duracion||'1 h'}`))}
+ return L.join('\n');
+}
+function abrirResumen(ym){
+ S.resMes=ym;const R=resumenMes(ym);
+ $('#layer').innerHTML=`<div class="modal" id="mod"><div class="card" role="dialog" aria-modal="true" aria-label="Resumen del mes"><div class="row between" style="margin-bottom:8px"><div class="mnav"><button class="btn sm ghost" data-rmes="-1" aria-label="Mes anterior">‹</button><b>${fMes(ym)}</b><button class="btn sm ghost" data-rmes="1" aria-label="Mes siguiente">›</button></div><span class="row"><button class="btn sm" data-rcopy>Copiar texto</button><button class="btn sm pri" data-rpdf>Descargar PDF</button><button class="btn sm ghost" data-close>Cerrar</button></span></div>${resumenHTML(R)}</div></div>`;
+ $('#mod').addEventListener('click',async e=>{
+  if(e.target.id==='mod'||e.target.closest('[data-close]')){closeModal();return}
+  const m=e.target.closest('[data-rmes]');if(m){abrirResumen(shiftMonth(S.resMes,+m.dataset.rmes));return}
+  if(e.target.closest('[data-rcopy]')){try{await navigator.clipboard.writeText(resumenTexto(R));toast('Resumen copiado: pegalo en WhatsApp o en un mail')}catch(err){toast('No se pudo copiar')}return}
+  if(e.target.closest('[data-rpdf]')){const pa=document.createElement('div');pa.id='printArea';pa.innerHTML=resumenHTML(R);document.body.appendChild(pa);document.body.classList.add('printing');const t=document.title;document.title=`Resumen Bloom Life ${fMes(ym)} - ${R.me}`;setTimeout(()=>{window.print();document.title=t;document.body.classList.remove('printing');pa.remove()},50)}
+ });
+}
+
 /* ---------- LO MÍO ---------- */
 function mine(){
  const me=S.me,out=[];if(!me)return out;
@@ -313,7 +362,8 @@ function vHechas(){
 }
 function vMio(){
  const hoy=today(),wk=addDays(hoy,7);
- const head=`<h1 class="disp">Lo mío</h1>`;
+ const dd=+hoy.slice(8),rm=dd<=5?shiftMonth(thisMonth(),-1):thisMonth(),fin=dd>=25||dd<=5;
+ const head=`<div class="row between" style="align-items:flex-end"><h1 class="disp">Lo mío</h1>${S.me?`<button class="btn ${fin?'pri':''}" data-resumen="${rm}">Resumen de ${MES[+rm.slice(5)-1]}</button>`:''}</div>`;
  if(!S.me&&S.user)return head+`<div class="card"><p class="empty">No encuentro tu mail (${esc(S.user)}) en la lista del equipo. Sumalo en Ajustes → Mails del equipo para ver acá lo que tenés asignado.</p></div>`;
  if(!S.me)return head+`<div class="card" style="max-width:460px"><h2>¿Quién sos?</h2><p class="m" style="margin-top:-6px">Elegí tu nombre para ver lo que tenés asignado. Queda guardado en este navegador.</p><label class="fil"><select data-yo><option value="">Elegí…</option>${NAMES().map(n=>`<option>${esc(n)}</option>`).join('')}</select></label></div>`;
  const xs=mine().sort((a,b)=>(a.fecha||'9').localeCompare(b.fecha||'9'));
@@ -557,6 +607,7 @@ document.addEventListener('click',async e=>{
  if(!t.closest('#main'))return;
  if(el=t.closest('[data-go]')){go(el.dataset.go);return}
  if(el=t.closest('[data-clrfil]')){const k=el.dataset.clrfil;delete S.fil[k+'_resp'];delete S.fil[k+'_prod'];render();return}
+ if(el=t.closest('[data-resumen]')){abrirResumen(el.dataset.resumen);return}
  if(el=t.closest('[data-mio-todas]')){S.mioTodas=!S.mioTodas;render();return}
  if(el=t.closest('[data-yo-clear]')){try{localStorage.removeItem('bl_yo')}catch(err){}render();return}
  if(el=t.closest('[data-resend]')){S.sent='';render();return}

@@ -577,10 +577,21 @@ function confirmBox(msg,yes){const d=document.createElement('div');d.className='
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mod'))closeModal()});
 
 const SPEC={objetivos:['objetivo',OBJ_F,()=>({estado:'En curso',mes:S.mes,avance:0}),'Nuevo objetivo'],influencers:['influencer',INF_F,()=>({tipo:'Canje',estado:'Contactada',red:'Instagram'}),'Nueva influencer'],reuniones:['reunión',REU_F,()=>({fecha:addDays(today(),1),hora:'10:00',duracion:'1 h',modo:'Meet',realizada:'No',invitados:TEAM_MAILS()}),'Agendar reunión'],documentos:['documento',DOC_F,()=>({categoria:'Marca'}),'Nuevo documento'],accesos:['acceso',ACC_F,()=>({plataforma:'Instagram'}),'Nuevo acceso']};
+const MOV=['redes','disenos','ads'];
+function moveData(v,from,to){
+ const d={...v};
+ const fe=M[from].est,te=M[to].est,i=fe.indexOf(d.estado);
+ d.estado=i<=0?te[0]:i===fe.length-1?te.at(-1):te[Math.min(i,te.length-2)];
+ const fmt={redes:'formato',disenos:'tipo',ads:'formatos'},txt={redes:'detalle',disenos:'detalle',ads:'copy'};
+ if(d[fmt[from]]&&!d[fmt[to]]){d[fmt[to]]=d[fmt[from]];if(fmt[to]!==fmt[from])delete d[fmt[from]]}
+ if(d[txt[from]]&&!d[txt[to]]){d[txt[to]]=d[txt[from]];if(txt[to]!==txt[from])delete d[txt[from]]}
+ return d;
+}
 function edit(col,id,extra={}){
  const cur=id?{...S[col][id]}:null;
  let fields,name,base,nuevo;
- if(M[col]){fields=M[col].f.map(f=>f[0]==='estado'?[f[0],f[1],'select',M[col].est]:f);nuevo=M[col].nuevo;name=nuevo.replace(/^Nuev[oa] /,'');base={estado:M[col].est[0]}}
+ if(M[col]){fields=M[col].f.map(f=>f[0]==='estado'?[f[0],f[1],'select',M[col].est]:f);nuevo=M[col].nuevo;name=nuevo.replace(/^Nuev[oa] /,'');base={estado:M[col].est[0]};
+  if(MOV.includes(col)){fields=[['_sec','Sección','select',MOV.map(k=>M[k].tab)],...fields];extra={_sec:M[col].tab,...extra}}}
  else{[name,fields,,nuevo]=SPEC[col];base=SPEC[col][2]()}
  const nid=id||uid();
  const label=k=>((fields.find(f=>f[0]===k)||[])[1]||k).replace(' *','').toLowerCase();
@@ -593,6 +604,12 @@ function edit(col,id,extra={}){
    const clash=Object.keys(mio).filter(k=>!same(latest[k],cur[k])&&!same(latest[k],mio[k]));
    if(clash.length&&!await ask(`Mientras lo tenías abierto, ${latest.editadoPor||'otra persona'} cambió: ${clash.map(label).join(', ')}. Si guardás, en esos campos quedan tus cambios.`,'Guardar mis cambios'))throw 'cancelado';
    val={...latest,...mio};
+  }
+  const dest=MOV.find(k=>M[k].tab===val._sec)||col;val={...val};delete val._sec;
+  if(dest!==col){
+   await save(dest,nid,moveData(val,col,dest));
+   if(id&&S.db){const {error}=await S.db.from('registros').delete().eq('coleccion',col).eq('id',id);if(error)toast('Se copió a '+M[dest].tab+' pero no se pudo sacar de '+M[col].tab)}
+   delete S[col][id];S.dirty=true;toast('Movido a '+M[dest].tab);return;
   }
   const before=(latest||cur||{}).archivos||[];
   await save(col,nid,val);

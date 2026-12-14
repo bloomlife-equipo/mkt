@@ -299,6 +299,18 @@ function mine(){
  arr('influencers').filter(i=>i.resp===me&&!['Publicó','Contenido entregado','Descartada'].includes(i.estado)).forEach(i=>out.push({k:'influencers',x:i,why:isUGC(i)?'UGC':'Influencers',fecha:(isUGC(i)?i.fechaEntrega:i.fechaPub)||''}));
  return out;
 }
+function mineDone(){
+ const me=S.me,out=[];if(!me)return out;
+ BOARD_KEYS.forEach(k=>{const last=M[k].est.at(-1);arr(k).forEach(x=>{if(x.estado===last&&x.resp===me)out.push({k,x,why:tabName(k),fecha:x.fecha||x.publica||''})})});
+ arr('objetivos').filter(o=>o.resp===me&&o.estado==='Logrado').forEach(o=>out.push({k:'objetivos',x:o,why:'Objetivo del mes',fecha:o.mes?o.mes+'-28':''}));
+ arr('influencers').filter(i=>i.resp===me&&['Publicó','Contenido entregado'].includes(i.estado)).forEach(i=>out.push({k:'influencers',x:i,why:isUGC(i)?'UGC':'Influencers',fecha:(isUGC(i)?i.fechaEntrega:i.fechaPub)||''}));
+ return out.sort((a,b)=>((b.fecha||'')+(b.x.actualizado||'')).localeCompare((a.fecha||'')+(a.x.actualizado||'')));
+}
+function vHechas(){
+ const ds=mineDone();if(!ds.length)return '';
+ const ver=S.mioTodas?ds:ds.slice(0,10);
+ return `<div class="card" style="margin-top:16px"><h2>Entregadas <span class="m">${ds.length}</span></h2><div class="list">${ver.map(({k,x,why,fecha})=>`<div class="li click" data-open="${k}" data-id="${esc(x.id)}"><div><div class="t">${esc(x.titulo||x.nombre)}</div><div class="m">${esc(why)}${x.estado?' · '+esc(x.estado):''}</div></div>${fecha&&k!=='objetivos'?`<span class="pill s-ok">${fShort(fecha)}</span>`:'<span class="pill s-ok">Hecho</span>'}</div>`).join('')}</div>${ds.length>10?`<button class="btn sm ghost" data-mio-todas style="margin-top:10px">${S.mioTodas?'Ver menos':'Ver las '+ds.length}</button>`:''}</div>`;
+}
 function vMio(){
  const hoy=today(),wk=addDays(hoy,7);
  const head=`<h1 class="disp">Lo mío</h1>`;
@@ -307,9 +319,9 @@ function vMio(){
  const xs=mine().sort((a,b)=>(a.fecha||'9').localeCompare(b.fecha||'9'));
  const cambiar=S.user?'':` <button class="btn sm ghost" data-yo-clear>No soy ${esc(S.me)}</button>`;
  const grp=[['Atrasado',x=>x.fecha&&x.fecha<hoy],['Esta semana',x=>x.fecha&&x.fecha>=hoy&&x.fecha<=wk],['Más adelante',x=>x.fecha&&x.fecha>wk],['Sin fecha',x=>!x.fecha]];
- return head+`<p class="sub">Lo que tenés asignado, ${esc(S.me)}: piezas, pedidos, acciones, objetivos e influencers. Lo atrasado va primero.${cambiar}</p>
+ return head+`<p class="sub">Lo que tenés asignado, ${esc(S.me)}: piezas, pedidos, acciones, objetivos e influencers. Arriba lo que falta, con lo atrasado primero; abajo lo que ya entregaste.${cambiar}</p>
  ${xs.length?`<div class="grid g2">${grp.map(([t,f])=>{const ys=xs.filter(f);return ys.length?`<div class="card"><h2>${t} <span class="m">${ys.length}</span></h2><div class="list">${ys.map(({k,x,why,fecha})=>`<div class="li click" data-open="${k}" data-id="${esc(x.id)}"><div><div class="t">${esc(x.titulo||x.nombre)}</div><div class="m">${esc(why)}${x.estado?' · '+esc(x.estado):''}</div></div>${fecha?`<span class="pill ${fecha<hoy?'s-late':''}">${fShort(fecha)}</span>`:''}</div>`).join('')}</div></div>`:''}).join('')}</div>`
- :'<div class="card"><p class="empty">No tenés nada asignado. Cuando alguien te ponga como responsable de una pieza, pedido o acción, aparece acá.</p></div>'}`;
+ :'<div class="card"><p class="empty">No tenés nada pendiente. Cuando alguien te ponga como responsable de una pieza, pedido o acción, aparece acá.</p></div>'}${vHechas()}`;
 }
 
 /* ---------- INICIO ---------- */
@@ -545,6 +557,7 @@ document.addEventListener('click',async e=>{
  if(!t.closest('#main'))return;
  if(el=t.closest('[data-go]')){go(el.dataset.go);return}
  if(el=t.closest('[data-clrfil]')){const k=el.dataset.clrfil;delete S.fil[k+'_resp'];delete S.fil[k+'_prod'];render();return}
+ if(el=t.closest('[data-mio-todas]')){S.mioTodas=!S.mioTodas;render();return}
  if(el=t.closest('[data-yo-clear]')){try{localStorage.removeItem('bl_yo')}catch(err){}render();return}
  if(el=t.closest('[data-resend]')){S.sent='';render();return}
  if(el=t.closest('[data-logout]')){S.db?.auth.signOut();return}

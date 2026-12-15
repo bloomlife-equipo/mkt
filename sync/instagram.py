@@ -198,6 +198,8 @@ def sincronizar(m, filas, hoy=None, notion=None):
         cid = mid[-1]
         if ((n.get('fecha') or n.get('date:Fecha:start') or '')[:10] or '9999') < CAL_DESDE:
             continue
+        if 'ADS' in str(n.get('Mes') or '').upper():  # los anuncios de Meta Ads no son publicaciones del feed
+            continue
         previo = cal.get(cid) or {}
         nuevo = {**previo, 'nombre': n.get('Nombre') or '', 'fecha': (n.get('fecha') or n.get('date:Fecha:start') or '')[:10],
                  'formato': n.get('Formato') or '', 'copy': n.get('Copy o Hook') or n.get('copy') or '', 'notionUrl': url.split('?')[0]}

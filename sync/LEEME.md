@@ -1,6 +1,6 @@
 # Sincronización con Instagram (vía Metricool)
 
-Todos los días una tarea programada de Claude:
+Todos los días una tarea programada de Claude (además lee el calendario de Notion "Calendario Instagram Bloom Life", collection://da24d1b2-f0fe-826e-adee-87f2fc62039a, desde el 15/12, sin las filas de META ADS):
 
 1. Lee de Metricool (marca **bloomlife**, id `8893651`) las publicaciones de @bloomlife.arg de los últimos 35 días y las de las influencers cargadas como competidores de los últimos 60 días.
 2. Las guarda en `metricool.json` y corre `python3 sync/instagram.py metricool.json`.

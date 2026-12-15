@@ -158,6 +158,14 @@ def caption_de(md):
     return '\n'.join(lineas).strip()
 
 
+def desde3(f):
+    """Una publicación cuenta para una pieza si salió como mucho 3 días antes de la fecha planeada."""
+    try:
+        return (datetime.strptime(f, '%Y-%m-%d') - timedelta(days=3)).strftime('%Y-%m-%d')
+    except (TypeError, ValueError):
+        return '0000'
+
+
 def parecido(a, b):
     """Cuánto se parecen dos textos (0 a 1), por palabras en común."""
     pa, pb = palabras(a), palabras(b)
@@ -247,8 +255,8 @@ def sincronizar(m, filas, hoy=None, notion=None):
                   for c, d in cal.items() if not d.get('igUrl') and c not in cal_url.values()}
         # Primero por el texto: si lo publicado se parece al caption de una pieza (hasta 10 días de diferencia), es esa
         cands = sorted(((parecido(cal[c].get('copy'), p.get('texto')), c) for c in libres
-                        if dias(cal[c].get('fecha') or '', p['fecha']) <= 10), reverse=True)
-        c = cands[0][1] if cands and cands[0][0] >= 0.35 and (len(cands) == 1 or cands[0][0] - cands[1][0] >= 0.1) else None
+                        if dias(cal[c].get('fecha') or '', p['fecha']) <= 10 and p['fecha'] >= desde3(cal[c].get('fecha'))), reverse=True)
+        c = cands[0][1] if cands and cands[0][0] >= 0.5 and (len(cands) == 1 or cands[0][0] - cands[1][0] >= 0.1) else None
         c = c or elegir_tarea(p, libres)
         if c:
             d = cambios.get(('calendario', c), cal[c])

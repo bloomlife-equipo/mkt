@@ -95,6 +95,44 @@ def publicaciones_propias(m):
     return [p for p in pubs if p['url'] and p['fecha']]
 
 
+GENERICAS = {'rr.ss', 'rrss', 'bloom', 'life', 'para', 'nuevas', 'nuevo', 'nueva', 'historias', 'historia', 'carrusel',
+             'reel', 'post', 'posteo', 'pieza', 'diciembre', 'noviembre', 'enero'}
+
+
+def palabras(t):
+    return {w for w in re.findall(r'[a-záéíóúñ]+', str(t or '').lower()) if len(w) >= 4 and w not in GENERICAS}
+
+
+def dias(a, b):
+    try:
+        return abs((datetime.strptime(a, '%Y-%m-%d') - datetime.strptime(b, '%Y-%m-%d')).days)
+    except ValueError:
+        return 99
+
+
+def elegir_tarea(p, tareas):
+    """Misma fecha y formato: esa tarea (si es una sola). Si se publicó hasta 2 días antes o después,
+    solo cuenta si el texto de la publicación nombra algo del título (producto o tema), y gana la que más coincide."""
+    mismo = [i for i, d in tareas.items() if p['tipo'] in FORMATO.get(d.get('formato'), set())]
+    exactas = [i for i in mismo if tareas[i].get('publica') == p['fecha']]
+    if len(exactas) == 1:
+        return exactas[0]
+    if exactas:
+        return None
+    texto = palabras(p.get('texto'))
+    puntos = []
+    for i in mismo:
+        d = tareas[i]
+        dd = dias(d.get('publica') or '', p['fecha'])
+        comunes = palabras(d.get('titulo')) & texto
+        if dd <= 2 and comunes:
+            puntos.append((len(comunes) * 10 - dd, i))
+    puntos.sort(reverse=True)
+    if puntos and (len(puntos) == 1 or puntos[0][0] > puntos[1][0]):
+        return puntos[0][1]
+    return None
+
+
 FORMATO = {'Carrusel': {'carrusel'}, 'Post': {'post', 'carrusel'}, 'Reel': {'reel'}, 'Historia': {'historia'}}
 
 
@@ -125,11 +163,8 @@ def sincronizar(m, filas, hoy=None):
                 tocar('redes', i, {**d, 'igMet': p['met']})
                 informe['metricas'] += 1
             continue
-        candidatas = [i for i, d in redes.items()
-                      if not d.get('igUrl') and i not in por_url.values()
-                      and d.get('publica') == p['fecha'] and p['tipo'] in FORMATO.get(d.get('formato'), set())]
-        if len(candidatas) == 1:
-            i = candidatas[0]
+        i = elegir_tarea(p, {i: d for i, d in redes.items() if not d.get('igUrl') and i not in por_url.values()})
+        if i:
             d = redes[i]
             nuevo = {**d, 'igUrl': p['url'], 'igTipo': p['tipo'], 'igFecha': p['fecha'], 'igMet': p['met'],
                      'estado': 'Hecho', 'entregado': d.get('entregado') or p['fecha'], 'editadoPor': AUTOR, 'actualizado': ahora}

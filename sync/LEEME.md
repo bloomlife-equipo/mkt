@@ -8,7 +8,7 @@ Todos los días una tarea programada de Claude:
 El script:
 
 - Une cada carrusel, post, reel o historia a la tarea de **Redes** que tiene la misma **Fecha de publicación** y el mismo **Formato**. Esa tarea pasa a **Hecho** con el link y las métricas (alcance, me gusta, comentarios, guardados, compartidos, vistas).
-- Si no encuentra la tarea, o si hay dos posibles, la publicación aparece en Redes, en **Publicado en Instagram sin tarea**, para asignarla con un clic.
+- Todas las publicaciones de los últimos 30 días se ven en Redes, en **Publicado en Instagram**, con fecha, formato, métricas y link (y la tarea, si coincidió con una).
 - Las influencers (no las de UGC) que estén como competidores en Metricool suman sus publicaciones que nombran a Bloom Life o usan su código de descuento, con me gusta y comentarios. Si estaban Confirmadas o con Producto enviado, pasan a **Publicó**.
 
 ## Para que funcione

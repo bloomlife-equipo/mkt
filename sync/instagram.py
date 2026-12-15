@@ -32,7 +32,7 @@ SB_KEY = os.environ.get('SB_KEY', 'sb_publishable_1eYRjmdM66FqVEyp2xqCPA_UYnrbMo
 AUTOR = 'Instagram (automático)'
 ART = timezone(timedelta(hours=-3))
 DIAS_SIN_TAREA = 30
-CAL_DESDE = '2026-12-15'  # el calendario de Notion se toma desde esta fecha
+CAL_DESDE = '2026-12-01'  # el calendario de Notion se toma desde esta fecha
 
 
 def _ctx():
@@ -139,6 +139,33 @@ FORMATO = {'Carrusel': {'carrusel'}, 'Post': {'post', 'carrusel'}, 'Reel': {'ree
            'Post especial': {'post', 'carrusel', 'reel'}, 'Solo Historias': {'historia'}}
 
 
+def caption_de(md):
+    """Saca el caption de la página de Notion: lo que está debajo del título que dice "Caption",
+    hasta el próximo título. Saltea la línea de instrucciones ("Lo publica ... debajo del carrusel")."""
+    lineas, dentro = [], False
+    for l in str(md or '').splitlines():
+        t = l.strip()
+        if t.startswith('#'):
+            if dentro:
+                break
+            dentro = 'caption' in t.lower()
+            continue
+        if not dentro or t.startswith('Lo publica') or t.startswith('<'+'/content') or t.startswith('<callout'):
+            continue
+        t = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', t)
+        t = re.sub(r'</?i>|</?b>|\*\*', '', t)
+        lineas.append(t)
+    return '\n'.join(lineas).strip()
+
+
+def parecido(a, b):
+    """Cuánto se parecen dos textos (0 a 1), por palabras en común."""
+    pa, pb = palabras(a), palabras(b)
+    if len(pa) < 4 or len(pb) < 4:
+        return 0
+    return len(pa & pb) / min(len(pa), len(pb))
+
+
 def sincronizar(m, filas, hoy=None, notion=None):
     hoy = hoy or datetime.now(ART).strftime('%Y-%m-%d')
     ahora = datetime.now(timezone.utc).isoformat()
@@ -202,7 +229,9 @@ def sincronizar(m, filas, hoy=None, notion=None):
             continue
         previo = cal.get(cid) or {}
         nuevo = {**previo, 'nombre': n.get('Nombre') or '', 'fecha': (n.get('fecha') or n.get('date:Fecha:start') or '')[:10],
-                 'formato': n.get('Formato') or '', 'copy': n.get('Copy o Hook') or n.get('copy') or '', 'notionUrl': url.split('?')[0]}
+                 'formato': n.get('Formato') or '',
+                 'copy': n.get('caption') or caption_de(n.get('contenido')) or n.get('Copy sugerido') or n.get(' Hook') or n.get('Hook') or n.get('Copy o Hook') or n.get('copy') or previo.get('copy') or '',
+                 'notionUrl': url.split('?')[0]}
         if nuevo != previo:
             cal[cid] = nuevo
             cambios[('calendario', cid)] = nuevo
@@ -216,7 +245,11 @@ def sincronizar(m, filas, hoy=None, notion=None):
             continue
         libres = {c: {'titulo': d.get('nombre', '') + ' ' + d.get('copy', ''), 'publica': d.get('fecha'), 'formato': d.get('formato')}
                   for c, d in cal.items() if not d.get('igUrl') and c not in cal_url.values()}
-        c = elegir_tarea(p, libres)
+        # Primero por el texto: si lo publicado se parece al caption de una pieza (hasta 10 días de diferencia), es esa
+        cands = sorted(((parecido(cal[c].get('copy'), p.get('texto')), c) for c in libres
+                        if dias(cal[c].get('fecha') or '', p['fecha']) <= 10), reverse=True)
+        c = cands[0][1] if cands and cands[0][0] >= 0.35 and (len(cands) == 1 or cands[0][0] - cands[1][0] >= 0.1) else None
+        c = c or elegir_tarea(p, libres)
         if c:
             d = cambios.get(('calendario', c), cal[c])
             cambios[('calendario', c)] = {**d, 'igUrl': p['url'], 'igTipo': p['tipo'], 'igFecha': p['fecha'], 'igMet': p['met']}

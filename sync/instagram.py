@@ -32,6 +32,7 @@ SB_KEY = os.environ.get('SB_KEY', 'sb_publishable_1eYRjmdM66FqVEyp2xqCPA_UYnrbMo
 AUTOR = 'Instagram (automático)'
 ART = timezone(timedelta(hours=-3))
 DIAS_SIN_TAREA = 30
+CAL_DESDE = '2026-12-15'  # el calendario de Notion se toma desde esta fecha
 
 
 def _ctx():
@@ -133,10 +134,12 @@ def elegir_tarea(p, tareas):
     return None
 
 
-FORMATO = {'Carrusel': {'carrusel'}, 'Post': {'post', 'carrusel'}, 'Reel': {'reel'}, 'Historia': {'historia'}}
+FORMATO = {'Carrusel': {'carrusel'}, 'Post': {'post', 'carrusel'}, 'Reel': {'reel'}, 'Historia': {'historia'},
+           'Post único': {'post', 'carrusel'}, 'Post + Encuesta/Quiz': {'post', 'carrusel'}, 'Post + Testimonio UGC': {'post', 'carrusel'},
+           'Post especial': {'post', 'carrusel', 'reel'}, 'Solo Historias': {'historia'}}
 
 
-def sincronizar(m, filas, hoy=None):
+def sincronizar(m, filas, hoy=None, notion=None):
     hoy = hoy or datetime.now(ART).strftime('%Y-%m-%d')
     ahora = datetime.now(timezone.utc).isoformat()
     base = {}
@@ -184,7 +187,40 @@ def sincronizar(m, filas, hoy=None):
                        key=lambda s: s['fecha'], reverse=True)
     informe['sin_tarea'] = len(sin_tarea)
     titulo_de = {u: (cambios.get(('redes', i)) or redes.get(i) or {}).get('titulo', '') for u, i in por_url.items()}
-    publicaciones = sorted([{**{k: p[k] for k in ('url', 'fecha', 'tipo', 'texto', 'met')}, 'tarea': titulo_de.get(p['url'], '')}
+
+    # Calendario de Notion: nombre, fecha, formato, copy y link de cada pieza; se une con lo publicado
+    cal = dict(base.get('calendario') or {})
+    for n in (notion or []):
+        url = n.get('url') or ''
+        mid = re.findall(r'[0-9a-f]{32}', url.replace('-', ''))
+        if not mid:
+            continue
+        cid = mid[-1]
+        if ((n.get('fecha') or n.get('date:Fecha:start') or '')[:10] or '9999') < CAL_DESDE:
+            continue
+        previo = cal.get(cid) or {}
+        nuevo = {**previo, 'nombre': n.get('Nombre') or '', 'fecha': (n.get('fecha') or n.get('date:Fecha:start') or '')[:10],
+                 'formato': n.get('Formato') or '', 'copy': n.get('Copy o Hook') or n.get('copy') or '', 'notionUrl': url.split('?')[0]}
+        if nuevo != previo:
+            cal[cid] = nuevo
+            cambios[('calendario', cid)] = nuevo
+    cal_url = {d.get('igUrl'): c for c, d in cal.items() if d.get('igUrl')}
+    for p in sorted(pubs, key=lambda x: x['ts']):
+        if p['url'] in cal_url:
+            c = cal_url[p['url']]
+            d = cambios.get(('calendario', c), cal[c])
+            if d.get('igMet') != p['met']:
+                cambios[('calendario', c)] = {**d, 'igMet': p['met']}
+            continue
+        libres = {c: {'titulo': d.get('nombre', '') + ' ' + d.get('copy', ''), 'publica': d.get('fecha'), 'formato': d.get('formato')}
+                  for c, d in cal.items() if not d.get('igUrl') and c not in cal_url.values()}
+        c = elegir_tarea(p, libres)
+        if c:
+            d = cambios.get(('calendario', c), cal[c])
+            cambios[('calendario', c)] = {**d, 'igUrl': p['url'], 'igTipo': p['tipo'], 'igFecha': p['fecha'], 'igMet': p['met']}
+            cal_url[p['url']] = c
+    pieza_de = {u: (cambios.get(('calendario', c)) or cal.get(c) or {}).get('nombre', '') for u, c in cal_url.items()}
+    publicaciones = sorted([{**{k: p[k] for k in ('url', 'fecha', 'tipo', 'texto', 'met')}, 'tarea': titulo_de.get(p['url'], ''), 'pieza': pieza_de.get(p['url'], '')}
                             for p in pubs if p['fecha'] >= limite], key=lambda x: x['fecha'], reverse=True)
     cambios[('config', 'instagram')] = {**ig, 'sinTarea': sin_tarea, 'ignorados': sorted(ignorados),
                                         'publicaciones': publicaciones, 'actualizado': ahora}
@@ -239,10 +275,14 @@ def main():
     for k, v in list(m.items()):
         if isinstance(v, dict) and 'rows' in v:
             m[k] = v['rows']
-    cambios, inf = sincronizar(m, leer_base())
+    notion = json.load(open(sys.argv[2], encoding='utf-8')) if len(sys.argv) > 2 and not sys.argv[2].startswith('--') else None
+    if isinstance(notion, dict):
+        notion = notion.get('results') or notion.get('rows') or []
+    cambios, inf = sincronizar(m, leer_base(), notion=notion)
     print(f"Tareas marcadas como hechas: {len(inf['hechas'])}" + (f" ({', '.join(inf['hechas'])})" if inf['hechas'] else ''))
     print(f"Tareas con métricas actualizadas: {inf['metricas']}")
     print(f"Publicaciones sin tarea para asignar: {inf['sin_tarea']}")
+    print(f"Piezas del calendario de Notion: {sum(1 for (c, _) in cambios if c == 'calendario')} con cambios")
     print(f"Influencers actualizadas: {len(inf['influencers'])}" + (f" ({', '.join(inf['influencers'])})" if inf['influencers'] else ''))
     if '--prueba' in sys.argv:
         print('Modo prueba: no se guardó nada.')

@@ -93,6 +93,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin-bottom:18px}
 .kpi{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer;text-align:left;min-width:0;container-type:inline-size}
 .kpi b{display:block;font-family:Archivo,Inter,sans-serif;font-stretch:115%;font-size:clamp(21px,2.3vw,30px);font-size:min(30px,max(15px,13cqi));overflow-wrap:anywhere;font-weight:700;line-height:1.1}
+.crono td.cp{max-width:340px;font-size:13px;color:var(--mut)}.crono td{vertical-align:top}
 .asg{font-size:12px;margin-top:4px}.asg b{font-weight:600;color:var(--deep)}
 .igm{font-size:12px;color:var(--mut);margin-top:6px}.igm a{color:var(--deep);font-weight:600}.ig-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.igbox .li{align-items:center;gap:12px;flex-wrap:wrap}
 .paybox{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;font-size:13px;min-height:32px}.paybox input{width:18px;height:18px;accent-color:var(--deep);cursor:pointer}
@@ -235,7 +236,7 @@ const DRIVE='https://drive.google.com/drive/folders/16pHchhRDw6R2LCjWMup_vgObkqb
 const ACC_F=[['plataforma','Plataforma','select',['Instagram','Facebook','TikTok','Meta Business Suite','Tienda o web','Mail de la marca','Canva','Notion','Trello','Otra']],['cuenta','Cuenta *','text','@bloomlife.arg'],['usuario','Usuario o mail de acceso'],['dondePass','Dónde está la contraseña','text','Gestor de contraseñas, pedírsela a…'],['admin','Quién administra'],['dosfa','El código 2FA le llega a'],['link','Link','url'],['notas','Notas','textarea']];
 
 /* ---------- estado y datos ---------- */
-const COLS=[...BOARD_KEYS,'objetivos','influencers','reuniones','documentos','accesos','config'];
+const COLS=[...BOARD_KEYS,'objetivos','influencers','reuniones','documentos','accesos','config','calendario'];
 const S={ready:false,db:null,assets:null,user:'',me:'',tab:'inicio',mes:thisMonth(),fil:{},infFil:'',accErr:false,booting:true,login:false,started:false,loginMsg:'',sent:''};
 COLS.forEach(c=>S[c]={});
 const arr=c=>Object.entries(S[c]).map(([id,v])=>({id,...v}));
@@ -415,20 +416,38 @@ function vBoard(k){
  const opt=(v,l,cur)=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(l)}</option>`;
  const fils=`<div class="fils"><label class="fil"><select data-fil="${k}_resp" aria-label="Filtrar por responsable">${opt('','Todas las personas',fr)}${NAMES().map(n=>opt(n,n,fr)).join('')}${opt('__none','Sin responsable',fr)}</select></label>${hasProd?`<label class="fil"><select data-fil="${k}_prod" aria-label="Filtrar por producto">${opt('','Todos los productos',fp)}${[...new Set(PROD.filter(Boolean).map(prodBase))].map(p=>opt(p,p,fp)).join('')}</select></label>`:''}${fr||fp?`<button class="btn sm ghost" data-clrfil="${k}">Limpiar filtros</button>`:''}</div>`;
  return `<div class="row between"><div><h1 class="disp">${C.titulo}</h1><p class="sub">${C.sub}</p></div><button class="btn pri" data-new="${k}">${C.nuevo}</button></div>
- ${fils}${k==='redes'?vIgPublicado():''}<div class="board" style="--n:${C.est.length}">${C.est.map((st,i)=>{
+ ${fils}<div class="board" style="--n:${C.est.length}">${C.est.map((st,i)=>{
   const xs=items.filter(x=>x.estado===st).sort((a,b)=>st===last?(b.fecha||'').localeCompare(a.fecha||''):(a.fecha||'9').localeCompare(b.fecha||'9'));
   return `<div class="col"><h3><span><i style="${st===last?'background:var(--ok)':i===0?'background:var(--butter)':''}"></i>${st}</span><span class="m">${xs.length}</span></h3>${xs.map(x=>{
    const img=(x.archivos||[]).find(f=>/^image\//.test(f.type||''));const iu=img?fileUrl(img.id):'';
    const late=x.fecha&&x.fecha<hoy&&st!==last;
    const cl=k==='ads'&&st!==last?(x.claims?.ok?'<span class="pill s-ok">Claims ✓</span>':st==='Para aprobar'?'<span class="pill s-warn">Revisar claims</span>':''):'';
    return `<div class="pcard" data-open="${k}" data-id="${esc(x.id)}">${iu?`<img src="${esc(iu)}" alt="" loading="lazy">`:''}<div class="t">${esc(x.titulo)}</div><div class="m">${[x.formato||x.tipo||x.campana,x.producto].filter(Boolean).map(esc).join(' · ')}</div>${(x.asigno||x.pide)?`<div class="m asg">Asignó: <b>${esc(x.asigno||x.pide)}</b>${x.fechaAsig?' · '+fShort(x.fechaAsig):''}</div>`:''}${x.igUrl?`<div class="igm"><a href="${esc(safeUrl(x.igUrl))}" target="_blank" rel="noopener">En Instagram</a>${x.igMet?' · '+esc(igMetTxt(x.igMet)):''}</div>`:''}
-    <div class="row between" style="margin-top:8px"><span class="row" style="gap:6px">${x.fecha?`<span class="pill ${late?'s-late':''}">${fShort(x.fecha)}</span>`:''}${x.resp?`<span class="who-pill">${esc(x.resp)}</span>`:''}${cl}</span><span class="row" style="gap:2px">${i>0?`<button class="btn sm ghost" data-mv="-1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Volver a ${C.est[i-1]}">←</button>`:''}${i<C.est.length-1?`<button class="btn sm ghost" data-mv="1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Pasar a ${C.est[i+1]}">→</button>`:''}</span></div></div>`}).join('')||'<p class="empty" style="font-size:13px">Nada acá.</p>'}</div>`}).join('')}</div>`;
+    <div class="row between" style="margin-top:8px"><span class="row" style="gap:6px">${x.fecha?`<span class="pill ${late?'s-late':''}">${fShort(x.fecha)}</span>`:''}${x.resp?`<span class="who-pill">${esc(x.resp)}</span>`:''}${cl}</span><span class="row" style="gap:2px">${i>0?`<button class="btn sm ghost" data-mv="-1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Volver a ${C.est[i-1]}">←</button>`:''}${i<C.est.length-1?`<button class="btn sm ghost" data-mv="1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Pasar a ${C.est[i+1]}">→</button>`:''}</span></div></div>`}).join('')||'<p class="empty" style="font-size:13px">Nada acá.</p>'}</div>`}).join('')}</div>${k==='redes'?vCronograma():''}`;
 }
 
 /* ---------- INSTAGRAM (lo carga sync/instagram.py todos los días desde Metricool) ---------- */
 const kfmt=n=>{n=+n||0;return n>=10000?(n/1000).toFixed(n>=100000?0:1).replace('.',',')+' mil':n.toLocaleString('es-AR')};
 const IGT={carrusel:'Carrusel',post:'Post',reel:'Reel',historia:'Historia'};
 const igMetTxt=m=>m?[m.alcance!=null?kfmt(m.alcance)+' alcance':'',m.vistas?kfmt(m.vistas)+' vistas':'',m.likes!=null?kfmt(m.likes)+' me gusta':'',m.comentarios?kfmt(m.comentarios)+' coment.':'',m.guardados?kfmt(m.guardados)+' guardados':'',m.compartidos?kfmt(m.compartidos)+' compartidos':''].filter(Boolean).join(' · '):'';
+function vCronograma(){
+ const mes=S.cmes||thisMonth(),hoy=today(),ig=S.config.instagram||{};
+ const pubs=(ig.publicaciones||[]);
+ const cal=arr('calendario');
+ const usadas=new Set(cal.map(c=>c.igUrl).filter(Boolean));
+ const filas=[...cal.filter(c=>(c.fecha||'').startsWith(mes)).map(c=>({fecha:c.fecha,nombre:c.nombre,url:c.notionUrl,formato:c.formato,copy:c.copy,ig:c.igUrl?{url:c.igUrl,fecha:c.igFecha,met:c.igMet}:null})),
+  ...pubs.filter(p=>(p.fecha||'').startsWith(mes)&&!usadas.has(p.url)&&p.tipo!=='historia').map(p=>({fecha:p.fecha,nombre:'',fuera:true,formato:IGT[p.tipo]||p.tipo,copy:p.texto,ig:{url:p.url,fecha:p.fecha,met:p.met}}))]
+  .sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
+ const [y,m]=mes.split('-').map(Number);
+ const mv=d=>{const t=new Date(y,m-1+d,1);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
+ const subidas=filas.filter(f=>f.ig).length,planeadas=filas.filter(f=>!f.fuera).length;
+ const estado=f=>f.ig?`<span class="pill s-ok">Subido ${fShort(f.ig.fecha)}</span>${safeUrl(f.ig.url)?` <a href="${esc(f.ig.url)}" target="_blank" rel="noopener">ver</a>`:''}`:f.fecha<hoy?'<span class="pill s-late">No se subió</span>':'<span class="pill">Por subir</span>';
+ const sync=ig.actualizado?`Actualizado el ${fShort(ig.actualizado.slice(0,10))}`:'Todavía no se sincronizó';
+ return `<div class="card crono" style="margin-top:18px"><div class="row between"><div><h2 style="margin-bottom:2px">Cronograma de publicaciones</h2><p class="m" style="margin:0">Las piezas del calendario de Notion y lo que se subió a @bloomlife.arg. ${sync}.</p></div>
+  <div class="row" style="gap:6px"><button class="btn sm ghost" data-cmes="${mv(-1)}" aria-label="Mes anterior">‹</button><b style="min-width:120px;text-align:center">${MES[m-1][0].toUpperCase()+MES[m-1].slice(1)} ${y}</b><button class="btn sm ghost" data-cmes="${mv(1)}" aria-label="Mes siguiente">›</button></div></div>
+  ${filas.length?`<p class="m" style="margin:10px 0 6px">${planeadas?`${planeadas} pieza${planeadas>1?'s':''} en el calendario · `:''}${subidas} subida${subidas!==1?'s':''}</p><div class="tbl"><table><thead><tr><th>Fecha</th><th>Pieza</th><th>Formato</th><th>Copy</th><th>Estado</th><th>Métricas</th></tr></thead><tbody>${filas.map(f=>`<tr><td style="white-space:nowrap">${fShort(f.fecha)}</td><td>${f.fuera?'<span class="m">Fuera del calendario</span>':safeUrl(f.url)?`<a href="${esc(f.url)}" target="_blank" rel="noopener"><b>${esc(f.nombre)}</b></a>`:`<b>${esc(f.nombre)}</b>`}</td><td>${esc(f.formato||'')}</td><td class="cp">${esc(f.copy||'')}</td><td style="white-space:nowrap">${estado(f)}</td><td class="m">${f.ig?esc(igMetTxt(f.ig.met)):''}</td></tr>`).join('')}</tbody></table></div>`
+  :`<p class="empty">No hay piezas ni publicaciones en ${MES[m-1].toLowerCase()}.${cal.length?'':' Cuando se sincronice el calendario de Notion, aparecen acá.'}</p>`}</div>`;
+}
 function vIgPublicado(){
  const ig=S.config.instagram||{};
  let xs=ig.publicaciones;
@@ -732,6 +751,7 @@ document.addEventListener('click',async e=>{
   if(!v&&!await ask(`¿Desmarcar el pago a ${i.nombre}?`,'Desmarcar'))return;
   await save('influencers',el.dataset.pay,{...i,pagado:v?'Sí':'No',pagadoPor:v?(S.me||''):'',pagadoFecha:v?today():''});toast(v?'Marcado como pagado':'Pago desmarcado');return}
  if(el=t.closest('[data-pickc]')){pickCreadora();return}
+ if(el=t.closest('[data-cmes]')){S.cmes=el.dataset.cmes;render();return}
  if(el=t.closest('[data-igtodo]')){S.igTodo=!S.igTodo;render();return}
  if(el=t.closest('[data-igign]')){const ig=S.config.instagram||{};await save('config','instagram',{...ig,ignorados:[...new Set([...(ig.ignorados||[]),el.dataset.igign])],sinTarea:(ig.sinTarea||[]).filter(x=>x.url!==el.dataset.igign)});toast('Listo, no vuelve a aparecer');return}
  if(el=t.closest('[data-ptest]')){if(!puenteOk()){toast('Primero pegá el link del puente y guardá');return}const r=await puente({accion:'probar'});if(r?.ok)toast('Conectado con Google: '+(r.cuenta||'ok'));return}

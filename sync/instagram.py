@@ -183,7 +183,11 @@ def sincronizar(m, filas, hoy=None):
     sin_tarea = sorted([s for s in sueltas + previas if s['url'] not in ignorados and s['fecha'] >= limite],
                        key=lambda s: s['fecha'], reverse=True)
     informe['sin_tarea'] = len(sin_tarea)
-    cambios[('config', 'instagram')] = {**ig, 'sinTarea': sin_tarea, 'ignorados': sorted(ignorados), 'actualizado': ahora}
+    titulo_de = {u: (cambios.get(('redes', i)) or redes.get(i) or {}).get('titulo', '') for u, i in por_url.items()}
+    publicaciones = sorted([{**{k: p[k] for k in ('url', 'fecha', 'tipo', 'texto', 'met')}, 'tarea': titulo_de.get(p['url'], '')}
+                            for p in pubs if p['fecha'] >= limite], key=lambda x: x['fecha'], reverse=True)
+    cambios[('config', 'instagram')] = {**ig, 'sinTarea': sin_tarea, 'ignorados': sorted(ignorados),
+                                        'publicaciones': publicaciones, 'actualizado': ahora}
 
     # Influencers (cargadas como competidores en Metricool)
     seg = {limpiar_usuario(r[0]): num(r[1]) for r in m.get('competidores', []) if r}

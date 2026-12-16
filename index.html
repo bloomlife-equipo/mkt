@@ -126,6 +126,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <style>
 .board{display:grid;grid-template-columns:repeat(var(--n),minmax(250px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
 .coms .cl{display:block;font-size:13.5px;margin-bottom:6px;color:var(--mut,#5b6b5e)}.coms ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}.coms li{background:var(--sf2,#f1f4ec);border-radius:12px;padding:8px 12px;font-size:14px}.coms li div{white-space:pre-wrap;margin-top:2px}.coms textarea{width:100%;min-height:70px;box-sizing:border-box;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink)}
+.chatlist{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px 10px}.msg{max-width:78%;background:var(--sf2,#eef2e8);border-radius:16px 16px 16px 4px;padding:9px 13px;align-self:flex-start}.msg.mine{align-self:flex-end;background:#e9edc9;border-radius:16px 16px 4px 16px}.msg .mh{font-size:13px}.msg .mt{white-space:pre-wrap;margin-top:3px;font-size:15px}.msg .ma{display:flex;gap:12px;margin-top:4px}.lk{background:none;border:0;padding:0;font-size:12.5px;color:var(--deep);text-decoration:underline;cursor:pointer}.chatf{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:end;border-top:1px solid var(--line);padding-top:12px}.chatf textarea{font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);resize:vertical;min-height:44px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media(max-width:600px){.chatf{grid-template-columns:1fr}.msg{max-width:92%}}
 .col .paso{margin:-4px 0 10px;font-size:12.5px;color:var(--mut,#5b6b5e)}.fg .fhead{grid-column:1/-1;margin:10px 0 -4px;font-size:15px;padding-top:10px;border-top:1px solid var(--line)}.fg .fhead:first-child{border-top:0;padding-top:0;margin-top:0}
 .col{background:var(--sf2);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:220px}
 .col>h3{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:2px 4px}
@@ -238,7 +239,7 @@ const M={
   f:[['titulo','Pieza *','text','Carrusel Reishi · noches sin dormir'],['formato','Formato','select',['Carrusel','Historia','Reel','Post','Portada de reel','Destacada','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['publica','Fecha de publicación','date'],['igUrl','Link de Instagram (se completa solo al publicar)','url'],['link','Link de Drive','url'],['detalle','Comentarios','textarea'],['archivos','Archivos','files'],['coment','Comentarios del equipo','comments']]},
  disenos:{tab:'Diseños',titulo:'Diseños aparte',sub:'Todo lo que no es feed: catálogo, PDF para influencers, impresiones, etiquetas, presentaciones.',nuevo:'Nuevo diseño',est:['Pendiente','En proceso','Hecho'],
   f:[['titulo','Diseño *','text','Catálogo de verano'],['tipo','Tipo','select',['Catálogo','PDF para influencers','Impresión','Etiqueta o packaging','Presentación','Evento','Web o tienda','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['medidas','Medidas o formato','text','A4, 10×15 cm, 1080×1350…'],['link','Link de Drive','url'],['detalle','Detalle del pedido','textarea'],['archivos','Archivos','files'],['coment','Comentarios del equipo','comments']]},
- ads:{tab:'Meta Ads',titulo:'Placas para Meta Ads',sub:'El recorrido de cada pedido: Sergio o Seba piden, Lu arma el copy, Vicky diseña, Lu aprueba, se sube a Meta y vuelven las métricas.',nuevo:'Nuevo pedido',
+ ads:{tab:'Meta Ads',titulo:'Placas para Meta Ads',drive:'https://drive.google.com/drive/folders/1K7kc-HA1Qs6EGz4_ujKqrxctA_JHQgSz?usp=drive_link',sub:'El recorrido de cada pedido: Sergio o Seba piden, Lu arma el copy, Vicky diseña, Lu aprueba, se sube a Meta y vuelven las métricas.',nuevo:'Nuevo pedido',
   est:['Pedido','En diseño','Para aprobar','Aprobado','En pauta','Con métricas'],fin:'Para aprobar',
   paso:{'Pedido':'Lu arma el copy y los textos','En diseño':'Vicky diseña','Para aprobar':'Lu revisa y aprueba','Aprobado':'Sergio o Seba lo suben a Meta','En pauta':'Corriendo · faltan métricas','Con métricas':'Con feedback del rendimiento'},
   f:[['_h','1 · Pedido · Sergio o Seba','head'],['titulo','Pedido *','text','6 placas nuevas para Omega 3'],['estado','Estado','select'],['producto','Producto','select',PROD],['cantidad','Cantidad de placas','int','6'],['objetivo','Objetivo','select',['','Ventas','Tráfico','Reconocimiento','Mensajes','Remarketing']],['campana','Campaña','text','Suscripción mensual'],['formatos','Formatos','text','4:5 feed, 9:16 historia'],['asigno','Lo pide','person'],['fechaAsig','Fecha del pedido','date'],['fecha','Para cuándo','date'],['pedido','Qué se necesita','textarea'],
@@ -271,7 +272,7 @@ const DRIVE='https://drive.google.com/drive/folders/16pHchhRDw6R2LCjWMup_vgObkqb
 const ACC_F=[['plataforma','Plataforma','select',['Instagram','Facebook','TikTok','Meta Business Suite','Tienda o web','Mail de la marca','Canva','Notion','Trello','Otra']],['cuenta','Cuenta *','text','@bloomlife.arg'],['usuario','Usuario o mail de acceso'],['dondePass','Dónde está la contraseña','text','Gestor de contraseñas, pedírsela a…'],['admin','Quién administra'],['dosfa','El código 2FA le llega a'],['link','Link','url'],['notas','Notas','textarea']];
 
 /* ---------- estado y datos ---------- */
-const COLS=[...BOARD_KEYS,'objetivos','influencers','reuniones','documentos','accesos','config','calendario'];
+const COLS=[...BOARD_KEYS,'chat','objetivos','influencers','reuniones','documentos','accesos','config','calendario'];
 const S={ready:false,db:null,assets:null,user:'',me:'',tab:'inicio',mes:thisMonth(),fil:{},infFil:'',accErr:false,booting:true,login:false,started:false,loginMsg:'',sent:''};
 COLS.forEach(c=>S[c]={});
 const arr=c=>Object.entries(S[c]).map(([id,v])=>({id,...v}));
@@ -325,7 +326,11 @@ function render(){
  const wh=$('#who');if(wh)wh.innerHTML=S.user?'':S.me?`Sos <b>${esc(S.me)}</b> · <button class="whob" data-whoch>cambiar</button>`:'<button class="whob" data-whoch>¿Quién sos?</button>';
  const v={inicio:vInicio,mio:vMio,ugc:()=>vCreadoras('ugc'),influencers:vInfluencers,reuniones:vReuniones,documentos:vDocumentos,accesos:vAccesos,ajustes:vAjustes}[S.tab]||(()=>vBoard(S.tab));
  const banner=S.db?'':`<div class="note"><b>Sin conexión.</b> No se pudo conectar con la base de datos: lo que cargues ahora no se guarda. Revisá tu internet y recargá la página.</div>`;
+ const ae=document.activeElement,aid=ae&&$('#main').contains(ae)?ae.id:'',sel=aid&&'selectionStart' in ae?[ae.selectionStart,ae.selectionEnd]:null;
+ const cl=$('#chatlist'),pegado=!cl||cl.scrollHeight-cl.scrollTop-cl.clientHeight<40,pos=cl?cl.scrollTop:0;
  $('#main').innerHTML=banner+subnav()+v();
+ const nl=$('#chatlist');if(nl)nl.scrollTop=pegado?nl.scrollHeight:pos;
+ if(aid){const n=document.getElementById(aid);if(n){n.focus();if(sel)try{n.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
 
 /* ---------- ENTRAR ---------- */
@@ -419,6 +424,38 @@ function vMio(){
 /* ---------- INICIO ---------- */
 const LINES=`<svg class="lines" viewBox="0 0 560 320" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" fill="none" stroke="#f2ec9b" stroke-width="1.6"><path d="M560 60H420a14 14 0 0 0-14 14v52a14 14 0 0 1-14 14H250"/><circle cx="250" cy="140" r="4" fill="#f2ec9b"/><path d="M560 250H470a14 14 0 0 1-14-14v-30"/><circle cx="456" cy="206" r="4" fill="#f2ec9b"/><path d="M330 0v20a14 14 0 0 0 14 14h40" opacity=".7"/><circle cx="384" cy="34" r="3.5" fill="#f2ec9b" opacity=".7"/></svg><i class="lg lg-icon" aria-hidden="true"></i>`;
 const open=k=>arr(k).filter(x=>abierta(k,x));
+function chatCuando(iso){const d=new Date(iso),h=d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),f=iso.slice(0,10);const loc=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);return (loc===today()?'hoy':fShort(loc))+' · '+h}
+function vChat(){
+ const ms=arr('chat').filter(m=>m.texto).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).slice(-60);
+ return `<div class="card chat" style="margin-top:16px"><div class="row between"><h2>Preguntas y charla del equipo</h2><span class="m">${ms.length?ms.length+' mensaje'+(ms.length>1?'s':''):''}</span></div>
+  <div class="chatlist" id="chatlist">${ms.length?ms.map(m=>{const mio=S.me&&m.por===S.me;return `<div class="msg${mio?' mine':''}"><div class="mh"><b>${esc(m.por||'Alguien')}</b>${m.para?` <span class="m">para ${esc(m.para)}</span>`:''} <span class="m">${m.fecha?chatCuando(m.fecha):''}</span></div><div class="mt">${esc(m.texto)}</div><div class="ma">${!mio&&m.por?`<button class="lk" data-resp="${esc(m.por)}">Responder</button>`:''}${mio?`<button class="lk" data-chatdel="${esc(m.id)}">Borrar</button>`:''}</div></div>`}).join(''):'<p class="empty">Todavía no hay mensajes. Dejá una pregunta para el equipo.</p>'}</div>
+  <form class="chatf" id="chatf"><label class="fil"><span class="sr">Para</span><select id="chatPara"><option value="">Todo el equipo</option>${NAMES().filter(n=>n!==S.me).map(n=>`<option${S.chatPara===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label><textarea id="chatIn" rows="2" placeholder="Escribí una pregunta o un mensaje…">${esc(S.chatDraft||'')}</textarea><button class="btn pri">Enviar</button></form>
+  <p class="m" style="margin:6px 0 0">Si elegís a una persona en “Para”, le llega el mensaje por mail.</p></div>`;
+}
+async function mandarChat(){
+ const ta=$('#chatIn'),texto=(ta?.value||'').trim();if(!texto)return;
+ if(!S.me&&!S.user){quienSos(()=>mandarChat());return}
+ const para=$('#chatPara').value,por=S.me||S.user,fecha=new Date().toISOString(),id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ S.chatDraft='';S.chatPara='';
+ try{await save('chat',id,{por,para,texto,fecha})}catch(e){S.chatDraft=texto;toast('No se pudo enviar');return}
+ render();setTimeout(()=>{const l=$('#chatlist');if(l)l.scrollTop=l.scrollHeight;$('#chatIn')?.focus()},30);
+ if(para&&puenteOk())mandar(para,'Mensaje de '+por+' en Bloom Life',mailHTML(`${por} te dejó un mensaje en el inicio del espacio del equipo.`,'Preguntas y charla del equipo',[['De',por],['Para',para]],texto,'inicio'));
+}
+function editAtajos(){
+ const at=[...(S.config.atajos?.lista||[])];
+ const draw=()=>`<div class="modal" id="mod"><div class="card" role="dialog" aria-modal="true" aria-label="Atajos" style="max-width:520px"><h2>Atajos</h2><p class="m" style="margin-top:-6px">Links que aparecen en el inicio para todo el equipo.</p>
+  <div class="list">${at.map((a,i)=>`<div class="li"><div><div class="t">${esc(a.nombre)}</div><div class="m" style="word-break:break-all">${esc(a.url)}</div></div><button class="btn sm ghost" data-quitar="${i}">Quitar</button></div>`).join('')||'<p class="empty">Todavía no hay atajos.</p>'}</div>
+  <div class="fg" style="margin-top:12px"><label class="f">Nombre<input id="at_n" placeholder="Carpeta de Meta Ads"></label><label class="f">Link<input id="at_u" placeholder="https://"></label></div>
+  <p class="m" id="at_err" role="alert"></p>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" data-close>Cancelar</button><button class="btn pri" id="at_ok">Guardar</button></div></div></div>`;
+ const bind=()=>{$('#mod').addEventListener('click',async e=>{
+  const q=e.target.closest('[data-quitar]');if(q){at.splice(+q.dataset.quitar,1);$('#layer').innerHTML=draw();bind();return}
+  if(e.target.id==='mod'||e.target.closest('[data-close]')){closeModal();return}
+  if(e.target.id==='at_ok'){const n=$('#at_n').value.trim(),u=$('#at_u').value.trim();
+   if(n||u){if(!n||!safeUrl(u)){$('#at_err').textContent='Poné un nombre y un link que empiece con https://';return}at.push({nombre:n,url:u})}
+   try{await save('config','atajos',{lista:at});closeModal();toast('Atajos guardados');render()}catch(err){}}})};
+ $('#layer').innerHTML=draw();bind();setTimeout(()=>$('#at_n')?.focus(),30);
+}
 function vInicio(){
  const hoy=today(),mes=thisMonth();
  const prox=BOARD_KEYS.flatMap(k=>open(k).filter(x=>x.fecha).map(x=>({...x,k}))).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,8);
@@ -441,7 +478,8 @@ function vInicio(){
   <div class="card">${add('Próximas reuniones','data-new="reuniones"')}${reu.length?`<div class="list">${reu.map(r=>`<div class="li click" data-open="reuniones" data-id="${esc(r.id)}"><div><div class="t">${esc(r.titulo)}</div><div class="m">${dow(r.fecha)} ${fLong(r.fecha)}${r.hora?' · '+esc(r.hora)+' h':''}${(r.ausentes||[]).length?' · no va: '+r.ausentes.map(x=>esc(x.nombre)).join(', '):''}</div></div>${safeUrl(r.link)?`<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener">Meet</a>`:`<span class="pill">${esc(r.modo||'')}</span>`}</div>`).join('')}</div>`:'<p class="empty">No hay reuniones agendadas.</p>'}</div>
   <div class="card">${add('Influencers y UGC por recibir','data-pickc')}${inf.length?`<div class="list">${inf.map(i=>`<div class="li click" data-open="influencers" data-id="${esc(i.id)}"><div><div class="t">${esc(i.nombre)}</div><div class="m">${isU(i)?'UGC':'Influencer'} · ${esc(i.tipo)} · ${esc(i.estado)}</div></div><span class="m">${fInf(i)?fShort(fInf(i)):'sin fecha'}</span></div>`).join('')}</div>`:'<p class="empty">Ninguna confirmada por ahora.</p>'}</div>
  </div>
- ${atajos.length?`<div class="card" style="margin-top:16px"><h2>Atajos</h2><div class="row">${atajos.map(a=>`<a class="btn ghost" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre)}</a>`).join('')}</div></div>`:''}`;
+ ${vChat()}
+ <div class="card" style="margin-top:16px"><div class="row between"><h2>Atajos</h2><button class="btn sm ghost" data-atajo>Agregar atajo</button></div><div class="row">${atajos.length?atajos.map(a=>`<a class="btn ghost" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre)}</a>`).join(''):'<p class="empty">Todavía no hay atajos.</p>'}</div></div>`;
 }
 
 /* ---------- TABLEROS ---------- */
@@ -452,7 +490,7 @@ function vBoard(k){
  const items=arr(k).filter(x=>(!fr||(fr==='__none'?!x.resp:x.resp===fr))&&(!fp||prodBase(x.producto)===fp));
  const opt=(v,l,cur)=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(l)}</option>`;
  const fils=`<div class="fils"><label class="fil"><select data-fil="${k}_resp" aria-label="Filtrar por responsable">${opt('','Todas las personas',fr)}${NAMES().map(n=>opt(n,n,fr)).join('')}${opt('__none','Sin responsable',fr)}</select></label>${hasProd?`<label class="fil"><select data-fil="${k}_prod" aria-label="Filtrar por producto">${opt('','Todos los productos',fp)}${[...new Set(PROD.filter(Boolean).map(prodBase))].map(p=>opt(p,p,fp)).join('')}</select></label>`:''}${fr||fp?`<button class="btn sm ghost" data-clrfil="${k}">Limpiar filtros</button>`:''}</div>`;
- return `<div class="row between"><div><h1 class="disp">${C.titulo}</h1><p class="sub">${C.sub}</p></div><button class="btn pri" data-new="${k}">${C.nuevo}</button></div>
+ return `<div class="row between"><div><h1 class="disp">${C.titulo}</h1><p class="sub">${C.sub}</p></div><div class="row">${C.drive?`<a class="btn" href="${esc(C.drive)}" target="_blank" rel="noopener">Carpeta de Drive de Meta</a>`:''}<button class="btn pri" data-new="${k}">${C.nuevo}</button></div></div>
  ${fils}<div class="board" style="--n:${C.est.length}">${C.est.map((st,i)=>{
   const xs=items.filter(x=>x.estado===st).sort((a,b)=>st===last?(b.fecha||'').localeCompare(a.fecha||''):(a.fecha||'9').localeCompare(b.fecha||'9'));
   return `<div class="col"><h3><span><i style="${st===last?'background:var(--ok)':i===0?'background:var(--butter)':''}"></i>${st}</span><span class="m">${xs.length}</span></h3>${C.paso?`<p class="paso">${esc(C.paso[st]||'')}</p>`:''}${xs.map(x=>{
@@ -816,6 +854,9 @@ document.addEventListener('click',async e=>{
  if(el=t.closest('[data-clrfil]')){const k=el.dataset.clrfil;delete S.fil[k+'_resp'];delete S.fil[k+'_prod'];render();return}
  if(el=t.closest('[data-resumen]')){abrirResumen(el.dataset.resumen);return}
  if(el=t.closest('[data-mio-todas]')){S.mioTodas=!S.mioTodas;render();return}
+ if(el=t.closest('[data-atajo]')){editAtajos();return}
+ if(el=t.closest('[data-resp]')){S.chatPara=el.dataset.resp;const sp=$('#chatPara');if(sp)sp.value=el.dataset.resp;$('#chatIn')?.focus();return}
+ if(el=t.closest('[data-chatdel]')){const id=el.dataset.chatdel;if(await ask('¿Borrar este mensaje?','Borrar')){try{await S.db.from('registros').delete().eq('coleccion','chat').eq('id',id);delete S.chat[id];render()}catch(err){toast('No se pudo borrar')}}return}
  if(el=t.closest('[data-yo-clear]')){try{localStorage.removeItem('bl_yo')}catch(err){}render();return}
  if(el=t.closest('[data-resend]')){S.sent='';render();return}
  if(el=t.closest('[data-logout]')){S.db?.auth.signOut();return}
@@ -842,7 +883,10 @@ document.addEventListener('click',async e=>{
  if(el=t.closest('[data-mes]')){S.mes=shiftMonth(S.mes,+el.dataset.mes);render();return}
  if(el=t.closest('.kpi[data-tab]')){go(el.dataset.tab==='marketing'?'mkt':el.dataset.tab);return}
 });
-$('#main').addEventListener('change',e=>{const t=e.target;if(t.dataset.igasig!==undefined){if(t.value)igAsignar(t.dataset.igasig,t.value);return}if(t.dataset.yo!==undefined){try{localStorage.setItem('bl_yo',t.value)}catch(err){}render();return}if(t.dataset.fil!==undefined){S.fil[t.dataset.fil]=t.value;render()}else if(t.dataset.inf!==undefined){S.infFil=t.value;render()}});
+$('#main').addEventListener('submit',e=>{if(e.target.id==='chatf'){e.preventDefault();mandarChat()}});
+$('#main').addEventListener('input',e=>{if(e.target.id==='chatIn')S.chatDraft=e.target.value});
+$('#main').addEventListener('keydown',e=>{if(e.target.id==='chatIn'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();mandarChat()}});
+$('#main').addEventListener('change',e=>{const t=e.target;if(t.id==='chatPara'){S.chatPara=t.value;return}if(t.dataset.igasig!==undefined){if(t.value)igAsignar(t.dataset.igasig,t.value);return}if(t.dataset.yo!==undefined){try{localStorage.setItem('bl_yo',t.value)}catch(err){}render();return}if(t.dataset.fil!==undefined){S.fil[t.dataset.fil]=t.value;render()}else if(t.dataset.inf!==undefined){S.infFil=t.value;render()}});
 $('#main').addEventListener('submit',async e=>{
  if(e.target.id==='lf'){e.preventDefault();await sendLink();return}
  if(e.target.id!=='cf')return;e.preventDefault();

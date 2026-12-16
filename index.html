@@ -57,7 +57,7 @@ nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
 nav.tabs button{flex:none;background:none;border:0;color:#c6d3c4;padding:8px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;font-weight:500;font-size:14px;min-height:40px}
 nav.tabs button:hover{color:#fff;background:#2c4634}
 nav.tabs button[aria-current=true]{background:var(--butter);color:var(--deep)}
-.who{font-size:12px;color:#a9baa8;white-space:nowrap}
+.who{font-size:12px;color:#a9baa8;white-space:nowrap}.who b{color:#f2ec9b}.whob{background:none;border:0;color:#f2ec9b;text-decoration:underline;cursor:pointer;font-size:12px;padding:0}
 </style>
 <header class="top"><div class="wrap topin">
  <a class="logo" href="#inicio" aria-label="Bloom Life, inicio"><i class="lg lg-icon" aria-hidden="true"></i><i class="lg lg-word" aria-hidden="true"></i><small>equipo</small></a>
@@ -322,6 +322,7 @@ function render(){
  if(S.booting){$('#main').innerHTML='<p class="empty">Cargando el espacio del equipo…</p>';return}
  if(S.login){$('#main').innerHTML=vLogin();return}
  S.me=meName();
+ const wh=$('#who');if(wh)wh.innerHTML=S.user?'':S.me?`Sos <b>${esc(S.me)}</b> · <button class="whob" data-whoch>cambiar</button>`:'<button class="whob" data-whoch>¿Quién sos?</button>';
  const v={inicio:vInicio,mio:vMio,ugc:()=>vCreadoras('ugc'),influencers:vInfluencers,reuniones:vReuniones,documentos:vDocumentos,accesos:vAccesos,ajustes:vAjustes}[S.tab]||(()=>vBoard(S.tab));
  const banner=S.db?'':`<div class="note"><b>Sin conexión.</b> No se pudo conectar con la base de datos: lo que cargues ahora no se guarda. Revisá tu internet y recargá la página.</div>`;
  $('#main').innerHTML=banner+subnav()+v();
@@ -658,11 +659,11 @@ function avisarAds(v,prev){
 }
 function avisarTarea(col,id,v,prev){
  if(!puenteOk())return;
- const yo=S.me||'Alguien del equipo',ya=new Set([S.me]);
+ const yo=S.me||'Alguien del equipo',ya=new Set([S.me]),flujo=new Set();
  const filas=[['Sección',M[col].tab],['Estado',v.estado],['Responsable',col==='ads'?(adsDueno(v)||v.resp):v.resp],['Asignada por',v.asigno||v.pide],['Deadline',v.fecha?dow(v.fecha)+' '+fLong(v.fecha):''],['Producto',v.producto],['Link de Drive',v.link]];
- if(col==='ads')avisarAds(v,prev).forEach(n=>ya.add(n));
+ if(col==='ads')avisarAds(v,prev).forEach(n=>{ya.add(n);flujo.add(n)});
  // nueva tarea o cambio de responsable: aviso propio a quien la recibe
- if(v.resp&&v.resp!==(prev?.resp||'')&&!ya.has(v.resp)&&!(col==='ads'&&v.estado==='Pedido')){
+ if(v.resp&&v.resp!==(prev?.resp||'')&&v.resp!==(v.asigno||v.pide||S.me)&&!flujo.has(v.resp)&&!(col==='ads'&&v.estado==='Pedido')){
   mandar(v.resp,'Nueva tarea: '+v.titulo,mailHTML(`${v.asigno||yo} te asignó una tarea.`,v.titulo,filas,v.detalle||v.pedido||v.copy||'',col));ya.add(v.resp)}
  if(!prev){const a=v.asigno||v.pide;if(a&&!ya.has(a)&&a!==v.resp){mandar(a,'Tarea cargada: '+v.titulo,mailHTML(`${yo} cargó una tarea que figura como pedida por vos.`,v.titulo,filas,v.detalle||v.pedido||'',col))}return}
  // novedades sobre una tarea existente
@@ -742,6 +743,11 @@ function pick(){
  $('#layer').innerHTML=`<div class="modal" id="mod"><div class="card" role="dialog" aria-modal="true" aria-label="Qué querés agregar" style="max-width:460px"><h2>Nueva tarea: ¿de qué tipo?</h2><div class="list">${BOARD_KEYS.map(k=>`<button class="li pk" data-pk="${k}"><span><span class="t">${M[k].nuevo}</span><br><span class="m">${M[k].titulo}</span></span><span aria-hidden="true">→</span></button>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-close>Cancelar</button></div></div></div>`;
  $('#mod').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b){edit(b.dataset.pk);return}if(e.target.id==='mod'||e.target.closest('[data-close]'))closeModal()});
 }
+function quienSos(despues){
+ $('#layer').innerHTML=`<div class="modal" id="mod"><div class="card" role="dialog" aria-modal="true" aria-label="Quién sos" style="max-width:420px"><h2>¿Quién sos?</h2><p class="m" style="margin-top:-6px">Elegí tu nombre: con él se firman las tareas que cargás y los mails que salen. Queda guardado en este navegador.</p><div class="list">${NAMES().map(n=>`<button class="li pk" data-soy="${esc(n)}"><span class="t">${esc(n)}</span>${n===S.me?'<span class="pill s-ok">Actual</span>':'<span aria-hidden="true">→</span>'}</button>`).join('')}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-close>Cancelar</button></div></div></div>`;
+ $('#mod').addEventListener('click',e=>{const b=e.target.closest('[data-soy]');if(b){try{localStorage.setItem('bl_yo',b.dataset.soy)}catch(err){}closeModal();render();toast('Listo, sos '+b.dataset.soy+' en este navegador');if(despues)despues();return}if(e.target.id==='mod'||e.target.closest('[data-close]'))closeModal()});
+}
+document.getElementById('who')?.addEventListener('click',e=>{if(e.target.closest('[data-whoch]'))quienSos()});
 function closeModal(){$('#layer').innerHTML='';S.redraw=null;if(S.cleanup){const c=S.cleanup;S.cleanup=null;c()}if(S.dirty){S.dirty=false;render()}}
 const ask=(msg,label)=>new Promise(res=>{const d=document.createElement('div');d.className='modal';d.style.zIndex=55;d.innerHTML=`<div class="card" style="max-width:440px"><p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-n>Cancelar</button><button class="btn pri" data-y>${esc(label)}</button></div></div>`;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('[data-y]')){d.remove();res(true)}else if(e.target.closest('[data-n]')||e.target===d){d.remove();res(false)}})});
 function confirmBox(msg,yes){const d=document.createElement('div');d.className='modal';d.style.zIndex=55;d.innerHTML=`<div class="card" style="max-width:420px"><p style="margin-top:0">${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-n>Cancelar</button><button class="btn danger" data-y>Sí, borrar</button></div></div>`;document.body.appendChild(d);d.addEventListener('click',async e=>{if(e.target.closest('[data-y]')){d.remove();await yes()}else if(e.target.closest('[data-n]')||e.target===d)d.remove()})}
@@ -761,6 +767,7 @@ function moveData(v,from,to){
  return d;
 }
 function edit(col,id,extra={}){
+ if(!S.me&&!S.user&&(M[col]||col==='influencers'||col==='ugc')){quienSos(()=>edit(col,id,extra));return}
  if(col==='ugc'){col='influencers';extra={clase:'ugc',...extra}}
  const cur=id?{...S[col][id]}:null;
  if(cur&&cur.pide&&!cur.asigno)cur.asigno=cur.pide;

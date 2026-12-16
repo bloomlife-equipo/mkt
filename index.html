@@ -609,7 +609,7 @@ function avisarTarea(col,id,v,prev){
  if(!puenteOk())return;
  const filas=[['Sección',M[col].tab],['Asignada por',v.asigno||v.pide],['Asignada el',v.fechaAsig?fShort(v.fechaAsig):''],['Deadline',v.fecha?dow(v.fecha)+' '+fLong(v.fecha):''],['Producto',v.producto],['Estado',v.estado]];
  const texto=v.detalle||v.copy||'';
- if(v.resp&&v.resp!==(prev?.resp||'')&&v.resp!==S.me)
+ if(v.resp&&v.resp!==(prev?.resp||'')&&v.resp!==(v.asigno||v.pide||S.me))
   mandar(v.resp,'Nueva tarea: '+v.titulo,mailHTML(`${v.asigno||S.me||'Alguien del equipo'} te asignó una tarea.`,v.titulo,filas,texto,col));
  const a=v.asigno||v.pide;
  if(col==='ads'&&v.estado==='Para aprobar'&&prev&&prev.estado!=='Para aprobar'&&a&&a!==S.me)

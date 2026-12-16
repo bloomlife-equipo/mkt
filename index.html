@@ -125,6 +125,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
 <style>
 .board{display:grid;grid-template-columns:repeat(var(--n),minmax(250px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.coms .cl{display:block;font-size:13.5px;margin-bottom:6px;color:var(--mut,#5b6b5e)}.coms ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}.coms li{background:var(--sf2,#f1f4ec);border-radius:12px;padding:8px 12px;font-size:14px}.coms li div{white-space:pre-wrap;margin-top:2px}.coms textarea{width:100%;min-height:70px;box-sizing:border-box;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink)}
 .col .paso{margin:-4px 0 10px;font-size:12.5px;color:var(--mut,#5b6b5e)}.fg .fhead{grid-column:1/-1;margin:10px 0 -4px;font-size:15px;padding-top:10px;border-top:1px solid var(--line)}.fg .fhead:first-child{border-top:0;padding-top:0;margin-top:0}
 .col{background:var(--sf2);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:220px}
 .col>h3{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:2px 4px}
@@ -234,9 +235,9 @@ const CLAIM_WORDS=[[/\bcur(a|ar|as|an|ó|ación)\b/i,'cura'],[/\btrat(a|ar|amien
 /* Módulos tipo tablero: [clave, etiqueta, tipo, opciones o placeholder] */
 const M={
  redes:{tab:'Redes',titulo:'Gráfica para redes',sub:'Carruseles, historias, reels y posts del mes: qué falta, qué está por entregarse y qué ya está hecho.',nuevo:'Nueva pieza',est:['Pendiente','Por entregar','Hecho'],
-  f:[['titulo','Pieza *','text','Carrusel Reishi · noches sin dormir'],['formato','Formato','select',['Carrusel','Historia','Reel','Post','Portada de reel','Destacada','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['publica','Fecha de publicación','date'],['igUrl','Link de Instagram (se completa solo al publicar)','url'],['link','Link de Drive','url'],['detalle','Comentarios','textarea'],['archivos','Archivos','files']]},
+  f:[['titulo','Pieza *','text','Carrusel Reishi · noches sin dormir'],['formato','Formato','select',['Carrusel','Historia','Reel','Post','Portada de reel','Destacada','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['publica','Fecha de publicación','date'],['igUrl','Link de Instagram (se completa solo al publicar)','url'],['link','Link de Drive','url'],['detalle','Comentarios','textarea'],['archivos','Archivos','files'],['coment','Comentarios del equipo','comments']]},
  disenos:{tab:'Diseños',titulo:'Diseños aparte',sub:'Todo lo que no es feed: catálogo, PDF para influencers, impresiones, etiquetas, presentaciones.',nuevo:'Nuevo diseño',est:['Pendiente','En proceso','Hecho'],
-  f:[['titulo','Diseño *','text','Catálogo de verano'],['tipo','Tipo','select',['Catálogo','PDF para influencers','Impresión','Etiqueta o packaging','Presentación','Evento','Web o tienda','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['medidas','Medidas o formato','text','A4, 10×15 cm, 1080×1350…'],['link','Link de Drive','url'],['detalle','Detalle del pedido','textarea'],['archivos','Archivos','files']]},
+  f:[['titulo','Diseño *','text','Catálogo de verano'],['tipo','Tipo','select',['Catálogo','PDF para influencers','Impresión','Etiqueta o packaging','Presentación','Evento','Web o tienda','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['medidas','Medidas o formato','text','A4, 10×15 cm, 1080×1350…'],['link','Link de Drive','url'],['detalle','Detalle del pedido','textarea'],['archivos','Archivos','files'],['coment','Comentarios del equipo','comments']]},
  ads:{tab:'Meta Ads',titulo:'Placas para Meta Ads',sub:'El recorrido de cada pedido: Sergio o Seba piden, Lu arma el copy, Vicky diseña, Lu aprueba, se sube a Meta y vuelven las métricas.',nuevo:'Nuevo pedido',
   est:['Pedido','En diseño','Para aprobar','Aprobado','En pauta','Con métricas'],fin:'Para aprobar',
   paso:{'Pedido':'Lu arma el copy y los textos','En diseño':'Vicky diseña','Para aprobar':'Lu revisa y aprueba','Aprobado':'Sergio o Seba lo suben a Meta','En pauta':'Corriendo · faltan métricas','Con métricas':'Con feedback del rendimiento'},
@@ -244,9 +245,9 @@ const M={
    ['_h','2 · Copy y textos · Lu','head'],['revisa','Copy y aprobación','person'],['notion','Tarjeta en Notion (si la armaste ahí)','url'],['slides','Texto de cada placa','textarea','Placa 1: título y texto\nPlaca 2: …'],['copy','Copy del anuncio','textarea'],
    ['_h','3 · Diseño · Vicky','head'],['resp','Lo diseña','person'],['link','Link de Drive','url'],['archivos','Archivos','files'],
    ['_h','4 · Aprobación · Lu','head'],['claims','Revisión de claims','claims'],
-   ['_h','5 · Pauta y resultados · Sergio o Seba','head'],['enPauta','Subido a Meta el','date'],['rend','Rendimiento','select',['','Muy bueno','Bueno','Regular','Malo']],['mejor','Placas que mejor funcionaron','text','Placa 2 y placa 5'],['metricas','Métricas y feedback','textarea']]},
+   ['_h','5 · Pauta y resultados · Sergio o Seba','head'],['enPauta','Subido a Meta el','date'],['rend','Rendimiento','select',['','Muy bueno','Bueno','Regular','Malo']],['mejor','Placas que mejor funcionaron','text','Placa 2 y placa 5'],['metricas','Métricas y feedback','textarea'],['coment','Comentarios del equipo','comments']]},
  mkt:{tab:'Marketing',titulo:'Acciones de marketing',sub:'Lanzamientos, promos, mails, colaboraciones y eventos: lo que hay que mover y lo que ya se hizo.',nuevo:'Nueva acción',est:['Pendiente','En curso','Hecha'],
-  f:[['titulo','Acción *','text','Lanzamiento creatina + colágeno'],['tipo','Tipo','select',['Lanzamiento','Promo o descuento','Email','Colaboración','Evento','Contenido','Web o tienda','Otro']],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['link','Link','url'],['detalle','Detalle','textarea']]}
+  f:[['titulo','Acción *','text','Lanzamiento creatina + colágeno'],['tipo','Tipo','select',['Lanzamiento','Promo o descuento','Email','Colaboración','Evento','Contenido','Web o tienda','Otro']],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['link','Link','url'],['detalle','Detalle','textarea'],['coment','Comentarios del equipo','comments']]}
 };
 const BOARD_KEYS=Object.keys(M);
 const eIdx=(k,x)=>M[k].est.indexOf(x.estado);
@@ -458,7 +459,7 @@ function vBoard(k){
    const late=x.fecha&&x.fecha<hoy&&abierta(k,x);const quien=k==='ads'?adsDueno(x):x.resp;
    const cl=k==='ads'&&eIdx(k,x)<M.ads.est.indexOf('Aprobado')?(x.claims?.ok?'<span class="pill s-ok">Claims ✓</span>':st==='Para aprobar'?'<span class="pill s-warn">Revisar claims</span>':''):'';
    return `<div class="pcard" data-open="${k}" data-id="${esc(x.id)}">${iu?`<img src="${esc(iu)}" alt="" loading="lazy">`:''}<div class="t">${esc(x.titulo)}</div><div class="m">${[x.formato||x.tipo||x.campana,x.producto].filter(Boolean).map(esc).join(' · ')}</div>${(x.asigno||x.pide)?`<div class="m asg">Asignó: <b>${esc(x.asigno||x.pide)}</b>${x.fechaAsig?' · '+fShort(x.fechaAsig):''}</div>`:''}${x.igUrl?`<div class="igm"><a href="${esc(safeUrl(x.igUrl))}" target="_blank" rel="noopener">En Instagram</a>${x.igMet?' · '+esc(igMetTxt(x.igMet)):''}</div>`:''}
-    <div class="row between" style="margin-top:8px"><span class="row" style="gap:6px">${x.fecha?`<span class="pill ${late?'s-late':''}">${fShort(x.fecha)}</span>`:''}${quien?`<span class="who-pill">${esc(quien)}</span>`:''}${cl}${k==='ads'&&x.rend?`<span class="pill ${['Muy bueno','Bueno'].includes(x.rend)?'s-ok':'s-warn'}">${esc(x.rend)}</span>`:''}</span><span class="row" style="gap:2px">${i>0?`<button class="btn sm ghost" data-mv="-1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Volver a ${C.est[i-1]}">←</button>`:''}${i<C.est.length-1?`<button class="btn sm ghost" data-mv="1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Pasar a ${C.est[i+1]}">→</button>`:''}</span></div></div>`}).join('')||'<p class="empty" style="font-size:13px">Nada acá.</p>'}</div>`}).join('')}</div>${k==='redes'?vCronograma():''}`;
+    <div class="row between" style="margin-top:8px"><span class="row" style="gap:6px">${x.fecha?`<span class="pill ${late?'s-late':''}">${fShort(x.fecha)}</span>`:''}${quien?`<span class="who-pill">${esc(quien)}</span>`:''}${cl}${(x.coment||[]).length?`<span class="pill">${x.coment.length} coment.</span>`:''}${k==='ads'&&x.rend?`<span class="pill ${['Muy bueno','Bueno'].includes(x.rend)?'s-ok':'s-warn'}">${esc(x.rend)}</span>`:''}</span><span class="row" style="gap:2px">${i>0?`<button class="btn sm ghost" data-mv="-1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Volver a ${C.est[i-1]}">←</button>`:''}${i<C.est.length-1?`<button class="btn sm ghost" data-mv="1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Pasar a ${C.est[i+1]}">→</button>`:''}</span></div></div>`}).join('')||'<p class="empty" style="font-size:13px">Nada acá.</p>'}</div>`}).join('')}</div>${k==='redes'?vCronograma():''}`;
 }
 
 /* ---------- INSTAGRAM (lo carga sync/instagram.py todos los días desde Metricool) ---------- */
@@ -641,28 +642,41 @@ async function mandar(nombre,asunto,html){
  const r=await puente({accion:'mail',para:to,asunto,html,de:S.me||'',responderA:mailDe(S.me)});if(r?.ok)toast('Le avisamos por mail a '+nombre);
 }
 function avisarAds(v,prev){
- const cambio=!prev||prev.estado!==v.estado;if(!cambio)return;
+ const cambio=!prev||prev.estado!==v.estado;if(!cambio)return [];
+ const lu=v.revisa||'Lucía';
  const filas=[['Pidió',v.asigno||v.pide],['Producto',v.producto],['Placas',v.cantidad?String(v.cantidad):''],['Campaña',v.campana],['Para cuándo',v.fecha?dow(v.fecha)+' '+fLong(v.fecha):''],['Drive',v.link],['Notion',v.notion]];
  const quien=S.me||'Alguien del equipo';
- const T={'Pedido':[v.revisa,'Nuevo pedido de Meta Ads: '+v.titulo,`${v.asigno||quien} pidió placas para Meta Ads. Armá el copy y los textos de cada placa y pasalo a “En diseño”.`,v.pedido],
+ const T={'Pedido':[lu,'Nuevo pedido de Meta Ads: '+v.titulo,`${v.asigno||quien} pidió placas para Meta Ads. Armá el copy y los textos de cada placa y pasalo a “En diseño”.`,v.pedido],
   'En diseño':[v.resp,'Para diseñar: '+v.titulo,`${quien} ya armó el copy: podés diseñar. Cuando esté, subí el link de Drive y pasalo a “Para aprobar”.`,[v.slides,v.copy].filter(Boolean).join('\n\n')],
-  'Para aprobar':[v.revisa,'Para aprobar: '+v.titulo,`${quien} subió el diseño. Revisalo con las reglas de claims y, si está ok, pasalo a “Aprobado”.`,v.copy],
+  'Para aprobar':[lu,'Para aprobar: '+v.titulo,`${quien} subió el diseño. Revisalo con las reglas de claims y, si está ok, pasalo a “Aprobado”.`,v.copy],
   'Aprobado':[v.asigno||v.pide,'Aprobado para Meta: '+v.titulo,'Las placas están aprobadas y listas para subir a Meta. Cuando las subas, pasalo a “En pauta” con la fecha; en unos días cargá las métricas.',v.copy],
   'Con métricas':[null,'Resultados: '+v.titulo,`${quien} cargó el rendimiento${v.rend?': '+v.rend:''}.${v.mejor?' Mejor rendimiento: '+v.mejor+'.':''}`,v.metricas]};
- const t=T[v.estado];if(!t)return;
- const dest=t[0]===null?[...new Set([v.resp,v.revisa])]:[t[0]];
- dest.filter(n=>n&&n!==S.me).forEach(n=>mandar(n,t[1],mailHTML(t[2],v.titulo,filas,t[3]||'','ads')));
+ const t=T[v.estado];if(!t)return [];
+ const dest=(t[0]===null?[...new Set([v.resp,lu])]:[t[0]]).filter(n=>n&&n!==S.me);
+ dest.forEach(n=>mandar(n,t[1],mailHTML(t[2],v.titulo,filas,t[3]||'','ads')));
+ return dest;
 }
 function avisarTarea(col,id,v,prev){
  if(!puenteOk())return;
- if(col==='ads')return avisarAds(v,prev);
- const filas=[['Sección',M[col].tab],['Asignada por',v.asigno||v.pide],['Asignada el',v.fechaAsig?fShort(v.fechaAsig):''],['Deadline',v.fecha?dow(v.fecha)+' '+fLong(v.fecha):''],['Producto',v.producto],['Estado',v.estado]];
- const texto=v.detalle||v.copy||'';
- if(v.resp&&v.resp!==(prev?.resp||'')&&v.resp!==(v.asigno||v.pide||S.me))
-  mandar(v.resp,'Nueva tarea: '+v.titulo,mailHTML(`${v.asigno||S.me||'Alguien del equipo'} te asignó una tarea.`,v.titulo,filas,texto,col));
- const a=v.asigno||v.pide;
- if(col==='ads'&&v.estado==='Para aprobar'&&prev&&prev.estado!=='Para aprobar'&&a&&a!==S.me)
-  mandar(a,'Para aprobar: '+v.titulo,mailHTML('El pedido de Meta Ads que asignaste está listo para que lo apruebes.',v.titulo,filas,texto,col));
+ const yo=S.me||'Alguien del equipo',ya=new Set([S.me]);
+ const filas=[['Sección',M[col].tab],['Estado',v.estado],['Responsable',col==='ads'?(adsDueno(v)||v.resp):v.resp],['Asignada por',v.asigno||v.pide],['Deadline',v.fecha?dow(v.fecha)+' '+fLong(v.fecha):''],['Producto',v.producto],['Link de Drive',v.link]];
+ if(col==='ads')avisarAds(v,prev).forEach(n=>ya.add(n));
+ // nueva tarea o cambio de responsable: aviso propio a quien la recibe
+ if(v.resp&&v.resp!==(prev?.resp||'')&&!ya.has(v.resp)&&!(col==='ads'&&v.estado==='Pedido')){
+  mandar(v.resp,'Nueva tarea: '+v.titulo,mailHTML(`${v.asigno||yo} te asignó una tarea.`,v.titulo,filas,v.detalle||v.pedido||v.copy||'',col));ya.add(v.resp)}
+ if(!prev){const a=v.asigno||v.pide;if(a&&!ya.has(a)&&a!==v.resp){mandar(a,'Tarea cargada: '+v.titulo,mailHTML(`${yo} cargó una tarea que figura como pedida por vos.`,v.titulo,filas,v.detalle||v.pedido||'',col))}return}
+ // novedades sobre una tarea existente
+ const ev=[];let texto='';
+ if(prev.estado!==v.estado)ev.push(entregada(col,v)&&!entregada(col,prev)?`la marcó como “${v.estado}”`:`la pasó de “${prev.estado}” a “${v.estado}”`);
+ if(v.link&&v.link!==prev.link)ev.push('subió el diseño (link de Drive)');
+ if((v.archivos||[]).length>(prev.archivos||[]).length)ev.push('subió archivos');
+ if((v.fecha||'')!==(prev.fecha||''))ev.push(v.fecha?`cambió el deadline al ${dow(v.fecha)} ${fLong(v.fecha)}`:'sacó el deadline');
+ const nc=(v.coment||[]).slice((prev.coment||[]).length);
+ if(nc.length){ev.push(nc.length>1?'dejó comentarios':'dejó un comentario');texto=nc.map(c=>c.texto).join('\n\n')}
+ if(!ev.length)return;
+ const inv=new Set(col==='ads'?[v.resp,v.revisa||'Lucía',...(nc.length?[v.asigno||v.pide]:[])]:[v.resp,v.asigno||v.pide]);
+ const quien=nc.length&&!S.me?(nc[0].por||yo):yo;
+ [...inv].filter(n=>n&&!ya.has(n)&&n!==quien).forEach(n=>mandar(n,(nc.length&&ev.length===1?'Comentario en: ':'Novedades en: ')+v.titulo,mailHTML(`${quien} ${ev.join(', ')}.`,v.titulo,filas,texto,col)));
 }
 function avisarPago(id,v,prev){
  const quien=S.config.puente?.pagos;if(!quien||!puenteOk())return;
@@ -696,6 +710,7 @@ function openForm(title,fields,data,onSave,onDel){
   if(t==='guests'){const sel=new Set((Array.isArray(v)?v:[]).map(x=>x.toLowerCase()));const team=TEAM();return `<fieldset class="full guests" id="f_${k}"><legend>${l}</legend>${team.length?team.map(p=>`<label><input type="checkbox" value="${esc(p.mail)}" ${sel.has(p.mail.toLowerCase())?'checked':''}> ${esc(p.nombre)} <span class="m">${esc(p.mail)}</span></label>`).join(''):'<p class="hint">Cargá los mails del equipo en Ajustes.</p>'}</fieldset>`}
   if(t==='int'||t==='money')return `<label class="f">${l}<input id="f_${k}" type="text" inputmode="numeric" data-num value="${v===''?'':esc(fmtNum(v))}" placeholder="${t==='money'?'150.000':typeof o==='string'?o:'25.000'}"></label>`;
   if(t==='select'){const opts=[...o];if(v&&!opts.includes(v))opts.push(v);return `<label class="f">${l}<select id="f_${k}">${opts.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x||'—')}</option>`).join('')}</select></label>`}
+  if(t==='comments'){const cs=Array.isArray(v)?v:[];return `<div class="full coms"><span class="cl">${l}</span>${cs.length?`<ul>${cs.map(c=>`<li><b>${esc(c.por||'Alguien')}</b> <span class="m">${c.fecha?fShort(c.fecha.slice(0,10)):''}</span><div>${esc(c.texto)}</div></li>`).join('')}</ul>`:''}<textarea id="f_${k}" placeholder="Escribí un comentario: le llega por mail a quien tiene la tarea"></textarea></div>`}
   if(t==='head')return `<h3 class="fhead">${esc(l)}</h3>`;
   if(t==='textarea')return `<label class="f full">${l}<textarea id="f_${k}"${typeof o==='string'?` placeholder="${esc(o)}"`:''}>${esc(v)}</textarea></label>`;
   if(t==='files')return `<div class="full"><label class="f">${l} (imágenes, PDF o video)<input id="f_file" type="file" multiple accept="image/*,application/pdf,video/mp4" ${S.assets?'':'disabled'}></label>${S.assets?'':'<p class="hint">Para subir archivos necesitás permiso de edición. Mientras tanto, pegá el link.</p>'}<div id="f_fl" class="thumbs"></div></div>`;
@@ -716,7 +731,7 @@ function openForm(title,fields,data,onSave,onDel){
  $('#mod').addEventListener('click',e=>{if(e.target.id==='mod'||e.target.closest('[data-close]'))closeModal()});
  $('#mf').addEventListener('input',e=>{const i=e.target;if(i.dataset.num===undefined)return;const d=i.value.replace(/\D/g,'');i.value=d?fmtNum(+d):''});
  $('#mf').addEventListener('submit',async e=>{e.preventDefault();const out={...data};
-  for(const [k,l,t] of fields){if(t==='head')continue;if(t==='files'){out.archivos=files;continue}if(t==='claims'){const ok=$('#f_'+k+'_ok').checked,prev=data[k]||{};out[k]=ok?(prev.ok?prev:{ok:true,por:S.me||S.user||'',fecha:new Date().toISOString()}):{ok:false};continue}if(t==='guests'){out[k]=[...document.querySelectorAll('#f_'+k+' input:checked')].map(i=>i.value);continue}let v=$('#f_'+k).value;if(t==='number')v=v===''?'':Number(v);else if(t==='int'||t==='money'){const d=v.replace(/\D/g,'');v=d?Number(d):''}else v=v.trim?v.trim():v;
+  for(const [k,l,t] of fields){if(t==='head')continue;if(t==='comments'){const tx=$('#f_'+k).value.trim();out[k]=[...(Array.isArray(data[k])?data[k]:[]),...(tx?[{por:S.me||S.user||'Alguien',fecha:new Date().toISOString(),texto:tx}]:[])];continue}if(t==='files'){out.archivos=files;continue}if(t==='claims'){const ok=$('#f_'+k+'_ok').checked,prev=data[k]||{};out[k]=ok?(prev.ok?prev:{ok:true,por:S.me||S.user||'',fecha:new Date().toISOString()}):{ok:false};continue}if(t==='guests'){out[k]=[...document.querySelectorAll('#f_'+k+' input:checked')].map(i=>i.value);continue}let v=$('#f_'+k).value;if(t==='number')v=v===''?'':Number(v);else if(t==='int'||t==='money'){const d=v.replace(/\D/g,'');v=d?Number(d):''}else v=v.trim?v.trim():v;
    if(l.endsWith('*')&&!v){toast('Falta: '+l.replace(' *','').toLowerCase());$('#f_'+k).focus();return}out[k]=v}
   if(fields.some(f=>f[2]==='claims')&&out.estado==='Aprobado'&&!out.claims?.ok){toast('Antes de aprobar, completá la revisión de claims');return}
   try{await onSave(out);const kept=new Set(files.map(f=>f.id));rmFiles(added.filter(id=>!kept.has(id)));S.cleanup=null;closeModal()}catch(err){}});
@@ -766,6 +781,9 @@ function edit(col,id,extra={}){
    if(clash.length&&!await ask(`Mientras lo tenías abierto, ${latest.editadoPor||'otra persona'} cambió: ${clash.map(label).join(', ')}. Si guardás, en esos campos quedan tus cambios.`,'Guardar mis cambios'))throw 'cancelado';
    val={...latest,...mio};
   }
+  if(latest&&Array.isArray(v.coment)){const seen=new Set(),all=[];[...(latest.coment||[]),...v.coment].forEach(c=>{const key=c.por+c.fecha;if(!seen.has(key)){seen.add(key);all.push(c)}});val={...val,coment:all.sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''))}}
+  const tieneTextos=x=>!!((x.slides||'').trim()||(x.copy||'').trim()||(x.notion||'').trim());
+  if(col==='ads'&&val.estado==='Pedido'&&tieneTextos(val)&&!tieneTextos(cur||{})&&await ask(`¿Los textos ya están listos para diseñar? Si decís que sí, pasa a “En diseño” y le llega un mail a ${val.resp||'quien diseña'} para que empiece.`,'Sí, pasar a diseño'))val={...val,estado:'En diseño'};
   const dest=MOV.find(k=>M[k].tab===val._sec)||col;val={...val};delete val._sec;
   if(dest!==col){
    await save(dest,nid,moveData(val,col,dest));

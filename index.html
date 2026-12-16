@@ -24,6 +24,26 @@ a{color:var(--ok)}
 .wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<div id="pin" style="position:fixed;inset:0;z-index:9999;background:#1f3326;display:grid;place-items:center;padding:24px">
+ <form id="pinf" style="background:#f4f6ef;border-radius:22px;padding:28px 26px;width:min(100%,340px);text-align:center;font-family:inherit;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+  <p style="margin:0 0 4px;font-weight:700;font-size:22px;color:#1f3326">bloom life <span style="font-weight:400;font-size:15px;opacity:.7">equipo</span></p>
+  <p style="margin:0 0 18px;color:#5b6b5e;font-size:14px">Ingresá el PIN del equipo para entrar.</p>
+  <input id="pini" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" style="width:100%;font-size:26px;letter-spacing:.5em;text-align:center;padding:12px;border-radius:14px;border:1px solid #c9d3c2;background:#fff;box-sizing:border-box">
+  <p id="pinm" role="alert" style="min-height:20px;margin:10px 0;color:#b4412f;font-size:13.5px"></p>
+  <button style="width:100%;padding:12px;border:0;border-radius:999px;background:#1f3326;color:#f2ec9b;font-size:16px;font-weight:600;cursor:pointer">Entrar</button>
+ </form>
+</div>
+<script>
+(function(){const H='bd9fd76cdaa34db73fbdc10bc0d46bcaace13399bd411c316e1cb52c93faea48',K='bl_pin',g=document.getElementById('pin');
+ let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}
+ if(ok){g.remove();return}
+ document.documentElement.style.overflow='hidden';const i=document.getElementById('pini');setTimeout(()=>i.focus(),50);
+ const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ document.getElementById('pinf').addEventListener('submit',async e=>{e.preventDefault();
+  if(await sha('bloomlife-equipo:'+i.value.trim())===H){try{localStorage.setItem(K,H)}catch(err){}document.documentElement.style.overflow='';g.remove()}
+  else{document.getElementById('pinm').textContent='PIN incorrecto. Probá de nuevo.';i.value='';i.focus()}});
+})();
+</script>
 
 <style>
 header.top{position:sticky;top:0;z-index:20;background:var(--deep);color:#eef3e6;padding-top:env(safe-area-inset-top,0px)}
@@ -105,6 +125,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
 <style>
 .board{display:grid;grid-template-columns:repeat(var(--n),minmax(250px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col .paso{margin:-4px 0 10px;font-size:12.5px;color:var(--mut,#5b6b5e)}.fg .fhead{grid-column:1/-1;margin:10px 0 -4px;font-size:15px;padding-top:10px;border-top:1px solid var(--line)}.fg .fhead:first-child{border-top:0;padding-top:0;margin-top:0}
 .col{background:var(--sf2);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:220px}
 .col>h3{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:2px 4px}
 .col>h3 i{width:10px;height:10px;border-radius:50%;background:var(--sage);display:inline-block;margin-right:8px}
@@ -205,7 +226,7 @@ const toast=m=>{const t=document.createElement('div');t.className='toast';t.text
 /* ---------- listas de la marca ---------- */
 const PROD=['','Melena de León · cápsulas','Melena de León · gummies','Ashwagandha · cápsulas','Ashwagandha · gummies','Reishi · gummies','Tremella · gummies','Creatina + colágeno','Omega 3','Combo','Marca en general'];
 const prodBase=p=>String(p||'').split(' · ')[0];
-const OK=['Hecho','Hecha','Aprobado','Logrado','Publicó','Contenido entregado'],WARN=['Pendiente','Pedido','Contactada','Negociando'],MUT=['No logrado','Descartada'];
+const OK=['Hecho','Hecha','Aprobado','Con métricas','Logrado','Publicó','Contenido entregado'],WARN=['Pendiente','Pedido','Contactada','Negociando'],MUT=['No logrado','Descartada'];
 const pc=s=>OK.includes(s)?'s-ok':WARN.includes(s)?'s-warn':MUT.includes(s)?'s-mut':'';
 
 const CLAIMS=['Nada de prevenir, tratar o curar enfermedades: hablamos de cuidar el bienestar.','Evidencia calibrada: “sugieren”, “puede ayudar”. Nunca “comprobado” ni “garantizado”.','Sin menciones médicas (gastritis, úlceras, colon irritable, azúcar en sangre).','Tremella: nunca “piel comprobada”.','Nunca “100% natural” ni “sin químicos”: sí natural + beneficio + componente.','El suplemento acompaña, no reemplaza.'];
@@ -216,12 +237,25 @@ const M={
   f:[['titulo','Pieza *','text','Carrusel Reishi · noches sin dormir'],['formato','Formato','select',['Carrusel','Historia','Reel','Post','Portada de reel','Destacada','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['publica','Fecha de publicación','date'],['igUrl','Link de Instagram (se completa solo al publicar)','url'],['link','Link de Drive','url'],['detalle','Comentarios','textarea'],['archivos','Archivos','files']]},
  disenos:{tab:'Diseños',titulo:'Diseños aparte',sub:'Todo lo que no es feed: catálogo, PDF para influencers, impresiones, etiquetas, presentaciones.',nuevo:'Nuevo diseño',est:['Pendiente','En proceso','Hecho'],
   f:[['titulo','Diseño *','text','Catálogo de verano'],['tipo','Tipo','select',['Catálogo','PDF para influencers','Impresión','Etiqueta o packaging','Presentación','Evento','Web o tienda','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['medidas','Medidas o formato','text','A4, 10×15 cm, 1080×1350…'],['link','Link de Drive','url'],['detalle','Detalle del pedido','textarea'],['archivos','Archivos','files']]},
- ads:{tab:'Meta Ads',titulo:'Pedidos para Meta Ads',sub:'Placas y videos para pauta: quién lo pidió, para qué campaña y en qué etapa está.',nuevo:'Nuevo pedido',est:['Pedido','En diseño','Para aprobar','Aprobado'],
-  f:[['titulo','Pieza o pedido *','text','Reishi gummies · 10% off suscripción'],['campana','Campaña','text','Suscripción mensual'],['objetivo','Objetivo','select',['Ventas','Tráfico','Reconocimiento','Mensajes','Remarketing']],['producto','Producto','select',PROD],['formatos','Formatos','text','4:5 feed, 9:16 historia'],['cantidad','Cantidad de placas','int'],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['link','Link de Drive','url'],['copy','Copy del anuncio','textarea'],['claims','Revisión de claims','claims'],['archivos','Archivos','files']]},
+ ads:{tab:'Meta Ads',titulo:'Placas para Meta Ads',sub:'El recorrido de cada pedido: Sergio o Seba piden, Lu arma el copy, Vicky diseña, Lu aprueba, se sube a Meta y vuelven las métricas.',nuevo:'Nuevo pedido',
+  est:['Pedido','En diseño','Para aprobar','Aprobado','En pauta','Con métricas'],fin:'Para aprobar',
+  paso:{'Pedido':'Lu arma el copy y los textos','En diseño':'Vicky diseña','Para aprobar':'Lu revisa y aprueba','Aprobado':'Sergio o Seba lo suben a Meta','En pauta':'Corriendo · faltan métricas','Con métricas':'Con feedback del rendimiento'},
+  f:[['_h','1 · Pedido · Sergio o Seba','head'],['titulo','Pedido *','text','6 placas nuevas para Omega 3'],['estado','Estado','select'],['producto','Producto','select',PROD],['cantidad','Cantidad de placas','int','6'],['objetivo','Objetivo','select',['','Ventas','Tráfico','Reconocimiento','Mensajes','Remarketing']],['campana','Campaña','text','Suscripción mensual'],['formatos','Formatos','text','4:5 feed, 9:16 historia'],['asigno','Lo pide','person'],['fechaAsig','Fecha del pedido','date'],['fecha','Para cuándo','date'],['pedido','Qué se necesita','textarea'],
+   ['_h','2 · Copy y textos · Lu','head'],['revisa','Copy y aprobación','person'],['notion','Tarjeta en Notion (si la armaste ahí)','url'],['slides','Texto de cada placa','textarea','Placa 1: título y texto\nPlaca 2: …'],['copy','Copy del anuncio','textarea'],
+   ['_h','3 · Diseño · Vicky','head'],['resp','Lo diseña','person'],['link','Link de Drive','url'],['archivos','Archivos','files'],
+   ['_h','4 · Aprobación · Lu','head'],['claims','Revisión de claims','claims'],
+   ['_h','5 · Pauta y resultados · Sergio o Seba','head'],['enPauta','Subido a Meta el','date'],['rend','Rendimiento','select',['','Muy bueno','Bueno','Regular','Malo']],['mejor','Placas que mejor funcionaron','text','Placa 2 y placa 5'],['metricas','Métricas y feedback','textarea']]},
  mkt:{tab:'Marketing',titulo:'Acciones de marketing',sub:'Lanzamientos, promos, mails, colaboraciones y eventos: lo que hay que mover y lo que ya se hizo.',nuevo:'Nueva acción',est:['Pendiente','En curso','Hecha'],
   f:[['titulo','Acción *','text','Lanzamiento creatina + colágeno'],['tipo','Tipo','select',['Lanzamiento','Promo o descuento','Email','Colaboración','Evento','Contenido','Web o tienda','Otro']],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['link','Link','url'],['detalle','Detalle','textarea']]}
 };
 const BOARD_KEYS=Object.keys(M);
+const eIdx=(k,x)=>M[k].est.indexOf(x.estado);
+const finIdx=k=>M[k].est.indexOf(M[k].fin||M[k].est.at(-1));
+const entregada=(k,x)=>eIdx(k,x)>=finIdx(k);
+const abierta=(k,x)=>k==='ads'?eIdx(k,x)<M.ads.est.indexOf('Aprobado'):x.estado!==M[k].est.at(-1);
+const ADS_DUENO={'Pedido':'revisa','En diseño':'resp','Para aprobar':'revisa','Aprobado':'asigno','En pauta':'asigno'};
+const ADS_QUE={'Pedido':'armar el copy y los textos','En diseño':'diseñar las placas','Para aprobar':'revisar y aprobar','Aprobado':'subir a Meta','En pauta':'cargar las métricas'};
+const adsDueno=x=>{const f=ADS_DUENO[x.estado];return !f?'':f==='revisa'?(x.revisa||'Lucía'):f==='asigno'?(x.asigno||x.pide||''):(x[f]||'')};
 const OBJ_F=[['titulo','Objetivo *','text','Llegar a 15 ventas por suscripción'],['mes','Mes','month'],['area','Área','select',['Redes','Ventas','Meta Ads','Influencers','Marca','Email','Otro']],['resp','Responsable','person'],['estado','Estado','select',['En curso','Logrado','No logrado']],['meta','Meta concreta','text','+500 seguidores, 20 ventas…'],['avance','Avance (%)','number'],['notas','Notas','textarea']];
 const INF_EST=['Contactada','Negociando','Confirmada','Producto enviado','Contenido entregado','Publicó','Descartada'];
 const COLAB=['Publica en su cuenta','UGC (contenido para la marca)','Publica + UGC'];
@@ -251,7 +285,8 @@ const who=m=>{const k=String(m).toLowerCase();const p=(S.config.equipo?.lista||[
 async function save(col,id,data){
  const now=new Date().toISOString();
  data={...data,actualizado:now,editadoPor:S.me||S.user||data.editadoPor||''};
- if(M[col]){if(data.estado===M[col].est.at(-1)){if(!data.entregado)data.entregado=today()}else if(data.entregado){delete data.entregado}}
+ if(M[col]){if(entregada(col,data)){if(!data.entregado)data.entregado=today()}else if(data.entregado){delete data.entregado}}
+ if(col==='ads'&&data.estado==='En pauta'&&!data.enPauta)data.enPauta=today();
  if(!S[col][id]&&!data.creadoPor){data.creadoPor=data.editadoPor;data.creado=now}
  if(!S.db){S[col][id]=data;render();return}
  const {error}=await S.db.from('registros').upsert({coleccion:col,id,data,actualizado:new Date().toISOString()});
@@ -308,7 +343,7 @@ function resumenMes(ym){
  const p=(S.config.equipo?.lista||[]).find(x=>x.nombre===me)||{};
  const mails=new Set([p.mail,...(p.otros||[])].filter(Boolean).map(x=>x.toLowerCase()));
  const piezas=[];
- ['redes','disenos','ads'].forEach(k=>{const last=M[k].est.at(-1);arr(k).forEach(x=>{if(x.resp===me&&x.estado===last&&enMes(fEnt(x)))piezas.push({k,x,tipo:k==='redes'?(x.formato||'Otro'):k==='disenos'?(x.tipo||'Otro'):'Meta Ads'+(x.formatos?' · '+x.formatos:''),fecha:fEnt(x),n:+x.cantidad||1})})});
+ ['redes','disenos','ads'].forEach(k=>{arr(k).forEach(x=>{if(x.resp===me&&entregada(k,x)&&enMes(fEnt(x)))piezas.push({k,x,tipo:k==='redes'?(x.formato||'Otro'):k==='disenos'?(x.tipo||'Otro'):'Meta Ads'+(x.formatos?' · '+x.formatos:''),fecha:fEnt(x),n:+x.cantidad||1})})});
  piezas.sort((a,b)=>a.fecha.localeCompare(b.fecha));
  const acciones=arr('mkt').filter(x=>x.resp===me&&x.estado===M.mkt.est.at(-1)&&enMes(fEnt(x))).sort((a,b)=>fEnt(a).localeCompare(fEnt(b)));
  const reus=arr('reuniones').filter(r=>enMes(r.fecha)&&r.fecha<=hoy&&guests(r).some(m=>mails.has(String(m).toLowerCase()))&&!(r.ausentes||[]).some(a=>a.nombre===me)).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));
@@ -325,7 +360,7 @@ function resumenHTML(R){
  <h3 style="margin-top:16px">Detalle de lo entregado</h3><div class="tbl"><table><thead><tr><th>Fecha</th><th>Pieza</th><th>Tipo</th><th class="num">Cant.</th></tr></thead><tbody>${R.piezas.map(({x,tipo,fecha,n})=>`<tr><td style="white-space:nowrap">${fShort(fecha)}</td><td>${esc(x.titulo)}${x.producto?`<div class="m">${esc(x.producto)}</div>`:''}</td><td>${esc(tipo)}</td><td class="num">${n}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No hay piezas tuyas marcadas como entregadas en este mes.</p>'}
  ${R.acciones.length?`<h3 style="margin-top:16px">Acciones de marketing</h3><ul>${R.acciones.map(a=>`<li>${fShort(fEnt(a))} · ${esc(a.titulo)}</li>`).join('')}</ul>`:''}
  <h3 style="margin-top:16px">Reuniones</h3>${R.reus.length?`<div class="tbl"><table><thead><tr><th>Fecha</th><th>Reunión</th><th>Modalidad</th><th class="num">Duración</th></tr></thead><tbody>${R.reus.map(r=>`<tr><td style="white-space:nowrap">${fShort(r.fecha)}</td><td>${esc(r.titulo)}</td><td>${r.modo==='Presencial'?'Presencial':'Online'}</td><td class="num">${esc(r.duracion||'1 h')}</td></tr>`).join('')}</tbody></table></div><p class="m">Online: ${R.onl} (${esc(minTxt(R.minOnl))}) · Presenciales: ${R.pres} (${esc(minTxt(R.minPres))})</p>`:'<p class="empty">No hay reuniones del mes con tu mail invitado.</p>'}
- <p class="hint">Cuenta como entregado lo que tiene tu nombre en Responsable y está en la última columna (Hecho, Aprobado o Hecha).</p></div>`;
+ <p class="hint">Cuenta como entregado lo que tiene tu nombre en Responsable y está en Hecho, o en Meta Ads ya pasó a Para aprobar.</p></div>`;
 }
 function resumenTexto(R){
  const L=[`Resumen de trabajo · Bloom Life · ${fMes(R.ym).replace(/^./,c=>c.toUpperCase())}`,`${R.me}`,'',`Placas entregadas: ${R.totP}`,...R.porTipo.map(([k,n])=>`• ${k}: ${n}`),'',`Reuniones: ${R.reus.length} (${R.onl} online · ${R.pres} presenciales) · ${minTxt(R.minOnl+R.minPres)}`];
@@ -349,14 +384,14 @@ function abrirResumen(ym){
 function mine(){
  const me=S.me,out=[];if(!me)return out;
  BOARD_KEYS.forEach(k=>{const last=M[k].est.at(-1);arr(k).forEach(x=>{if(x.estado===last)return;
-  if(x.resp===me)out.push({k,x,why:tabName(k),fecha:x.fecha||''});
-  else if(k==='ads'&&(x.asigno||x.pide)===me&&x.estado==='Para aprobar')out.push({k,x,why:'Meta Ads · para que lo apruebes',fecha:x.fecha||''})})});
+  if(k==='ads'){if(adsDueno(x)===me)out.push({k,x,why:'Meta Ads · '+ADS_QUE[x.estado],fecha:x.estado==='En pauta'?(x.enPauta?addDays(x.enPauta,5):''):x.estado==='Aprobado'?'':(x.fecha||'')});return}
+  if(x.resp===me)out.push({k,x,why:tabName(k),fecha:x.fecha||''})})});
  arr('influencers').filter(i=>i.resp===me&&!['Publicó','Contenido entregado','Descartada'].includes(i.estado)).forEach(i=>out.push({k:'influencers',x:i,why:isU(i)?'UGC':'Influencers',fecha:(isU(i)?i.fechaEntrega:i.fechaPub)||''}));
  return out;
 }
 function mineDone(){
  const me=S.me,out=[];if(!me)return out;
- BOARD_KEYS.forEach(k=>{const last=M[k].est.at(-1);arr(k).forEach(x=>{if(x.estado===last&&x.resp===me)out.push({k,x,why:tabName(k),fecha:x.entregado||x.fecha||x.publica||''})})});
+ BOARD_KEYS.forEach(k=>{arr(k).forEach(x=>{if(entregada(k,x)&&x.resp===me)out.push({k,x,why:tabName(k),fecha:x.entregado||x.fecha||x.publica||''})})});
  arr('influencers').filter(i=>i.resp===me&&['Publicó','Contenido entregado'].includes(i.estado)).forEach(i=>out.push({k:'influencers',x:i,why:isU(i)?'UGC':'Influencers',fecha:(isU(i)?i.fechaEntrega:i.fechaPub)||''}));
  return out.sort((a,b)=>((b.fecha||'')+(b.x.actualizado||'')).localeCompare((a.fecha||'')+(a.x.actualizado||'')));
 }
@@ -381,7 +416,7 @@ function vMio(){
 
 /* ---------- INICIO ---------- */
 const LINES=`<svg class="lines" viewBox="0 0 560 320" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" fill="none" stroke="#f2ec9b" stroke-width="1.6"><path d="M560 60H420a14 14 0 0 0-14 14v52a14 14 0 0 1-14 14H250"/><circle cx="250" cy="140" r="4" fill="#f2ec9b"/><path d="M560 250H470a14 14 0 0 1-14-14v-30"/><circle cx="456" cy="206" r="4" fill="#f2ec9b"/><path d="M330 0v20a14 14 0 0 0 14 14h40" opacity=".7"/><circle cx="384" cy="34" r="3.5" fill="#f2ec9b" opacity=".7"/></svg><i class="lg lg-icon" aria-hidden="true"></i>`;
-const open=k=>arr(k).filter(x=>x.estado!==M[k].est.at(-1));
+const open=k=>arr(k).filter(x=>abierta(k,x));
 function vInicio(){
  const hoy=today(),mes=thisMonth();
  const prox=BOARD_KEYS.flatMap(k=>open(k).filter(x=>x.fecha).map(x=>({...x,k}))).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,8);
@@ -418,12 +453,12 @@ function vBoard(k){
  return `<div class="row between"><div><h1 class="disp">${C.titulo}</h1><p class="sub">${C.sub}</p></div><button class="btn pri" data-new="${k}">${C.nuevo}</button></div>
  ${fils}<div class="board" style="--n:${C.est.length}">${C.est.map((st,i)=>{
   const xs=items.filter(x=>x.estado===st).sort((a,b)=>st===last?(b.fecha||'').localeCompare(a.fecha||''):(a.fecha||'9').localeCompare(b.fecha||'9'));
-  return `<div class="col"><h3><span><i style="${st===last?'background:var(--ok)':i===0?'background:var(--butter)':''}"></i>${st}</span><span class="m">${xs.length}</span></h3>${xs.map(x=>{
+  return `<div class="col"><h3><span><i style="${st===last?'background:var(--ok)':i===0?'background:var(--butter)':''}"></i>${st}</span><span class="m">${xs.length}</span></h3>${C.paso?`<p class="paso">${esc(C.paso[st]||'')}</p>`:''}${xs.map(x=>{
    const img=(x.archivos||[]).find(f=>/^image\//.test(f.type||''));const iu=img?fileUrl(img.id):'';
-   const late=x.fecha&&x.fecha<hoy&&st!==last;
-   const cl=k==='ads'&&st!==last?(x.claims?.ok?'<span class="pill s-ok">Claims ✓</span>':st==='Para aprobar'?'<span class="pill s-warn">Revisar claims</span>':''):'';
+   const late=x.fecha&&x.fecha<hoy&&abierta(k,x);const quien=k==='ads'?adsDueno(x):x.resp;
+   const cl=k==='ads'&&eIdx(k,x)<M.ads.est.indexOf('Aprobado')?(x.claims?.ok?'<span class="pill s-ok">Claims ✓</span>':st==='Para aprobar'?'<span class="pill s-warn">Revisar claims</span>':''):'';
    return `<div class="pcard" data-open="${k}" data-id="${esc(x.id)}">${iu?`<img src="${esc(iu)}" alt="" loading="lazy">`:''}<div class="t">${esc(x.titulo)}</div><div class="m">${[x.formato||x.tipo||x.campana,x.producto].filter(Boolean).map(esc).join(' · ')}</div>${(x.asigno||x.pide)?`<div class="m asg">Asignó: <b>${esc(x.asigno||x.pide)}</b>${x.fechaAsig?' · '+fShort(x.fechaAsig):''}</div>`:''}${x.igUrl?`<div class="igm"><a href="${esc(safeUrl(x.igUrl))}" target="_blank" rel="noopener">En Instagram</a>${x.igMet?' · '+esc(igMetTxt(x.igMet)):''}</div>`:''}
-    <div class="row between" style="margin-top:8px"><span class="row" style="gap:6px">${x.fecha?`<span class="pill ${late?'s-late':''}">${fShort(x.fecha)}</span>`:''}${x.resp?`<span class="who-pill">${esc(x.resp)}</span>`:''}${cl}</span><span class="row" style="gap:2px">${i>0?`<button class="btn sm ghost" data-mv="-1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Volver a ${C.est[i-1]}">←</button>`:''}${i<C.est.length-1?`<button class="btn sm ghost" data-mv="1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Pasar a ${C.est[i+1]}">→</button>`:''}</span></div></div>`}).join('')||'<p class="empty" style="font-size:13px">Nada acá.</p>'}</div>`}).join('')}</div>${k==='redes'?vCronograma():''}`;
+    <div class="row between" style="margin-top:8px"><span class="row" style="gap:6px">${x.fecha?`<span class="pill ${late?'s-late':''}">${fShort(x.fecha)}</span>`:''}${quien?`<span class="who-pill">${esc(quien)}</span>`:''}${cl}${k==='ads'&&x.rend?`<span class="pill ${['Muy bueno','Bueno'].includes(x.rend)?'s-ok':'s-warn'}">${esc(x.rend)}</span>`:''}</span><span class="row" style="gap:2px">${i>0?`<button class="btn sm ghost" data-mv="-1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Volver a ${C.est[i-1]}">←</button>`:''}${i<C.est.length-1?`<button class="btn sm ghost" data-mv="1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Pasar a ${C.est[i+1]}">→</button>`:''}</span></div></div>`}).join('')||'<p class="empty" style="font-size:13px">Nada acá.</p>'}</div>`}).join('')}</div>${k==='redes'?vCronograma():''}`;
 }
 
 /* ---------- INSTAGRAM (lo carga sync/instagram.py todos los días desde Metricool) ---------- */
@@ -605,8 +640,22 @@ async function mandar(nombre,asunto,html){
  const to=mailDe(nombre);if(!to||!puenteOk())return;
  const r=await puente({accion:'mail',para:to,asunto,html,de:S.me||'',responderA:mailDe(S.me)});if(r?.ok)toast('Le avisamos por mail a '+nombre);
 }
+function avisarAds(v,prev){
+ const cambio=!prev||prev.estado!==v.estado;if(!cambio)return;
+ const filas=[['Pidió',v.asigno||v.pide],['Producto',v.producto],['Placas',v.cantidad?String(v.cantidad):''],['Campaña',v.campana],['Para cuándo',v.fecha?dow(v.fecha)+' '+fLong(v.fecha):''],['Drive',v.link],['Notion',v.notion]];
+ const quien=S.me||'Alguien del equipo';
+ const T={'Pedido':[v.revisa,'Nuevo pedido de Meta Ads: '+v.titulo,`${v.asigno||quien} pidió placas para Meta Ads. Armá el copy y los textos de cada placa y pasalo a “En diseño”.`,v.pedido],
+  'En diseño':[v.resp,'Para diseñar: '+v.titulo,`${quien} ya armó el copy: podés diseñar. Cuando esté, subí el link de Drive y pasalo a “Para aprobar”.`,[v.slides,v.copy].filter(Boolean).join('\n\n')],
+  'Para aprobar':[v.revisa,'Para aprobar: '+v.titulo,`${quien} subió el diseño. Revisalo con las reglas de claims y, si está ok, pasalo a “Aprobado”.`,v.copy],
+  'Aprobado':[v.asigno||v.pide,'Aprobado para Meta: '+v.titulo,'Las placas están aprobadas y listas para subir a Meta. Cuando las subas, pasalo a “En pauta” con la fecha; en unos días cargá las métricas.',v.copy],
+  'Con métricas':[null,'Resultados: '+v.titulo,`${quien} cargó el rendimiento${v.rend?': '+v.rend:''}.${v.mejor?' Mejor rendimiento: '+v.mejor+'.':''}`,v.metricas]};
+ const t=T[v.estado];if(!t)return;
+ const dest=t[0]===null?[...new Set([v.resp,v.revisa])]:[t[0]];
+ dest.filter(n=>n&&n!==S.me).forEach(n=>mandar(n,t[1],mailHTML(t[2],v.titulo,filas,t[3]||'','ads')));
+}
 function avisarTarea(col,id,v,prev){
  if(!puenteOk())return;
+ if(col==='ads')return avisarAds(v,prev);
  const filas=[['Sección',M[col].tab],['Asignada por',v.asigno||v.pide],['Asignada el',v.fechaAsig?fShort(v.fechaAsig):''],['Deadline',v.fecha?dow(v.fecha)+' '+fLong(v.fecha):''],['Producto',v.producto],['Estado',v.estado]];
  const texto=v.detalle||v.copy||'';
  if(v.resp&&v.resp!==(prev?.resp||'')&&v.resp!==(v.asigno||v.pide||S.me))
@@ -645,9 +694,10 @@ function openForm(title,fields,data,onSave,onDel){
   if(t==='person'){const opts=['',...NAMES()];if(v&&!opts.includes(v))opts.push(v);return `<label class="f">${l}<select id="f_${k}">${opts.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x||'—')}</option>`).join('')}</select></label>`}
   if(t==='claims'){const c=v||{};return `<fieldset class="claims full" id="f_${k}"><legend>${l}</legend><ul>${CLAIMS.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><div id="f_cw"></div><label><input type="checkbox" id="f_${k}_ok" ${c.ok?'checked':''}> Revisé el copy y la placa con estas reglas</label>${c.ok&&c.por?`<p class="hint">Revisado por ${esc(c.por)}${c.fecha?' el '+fShort(c.fecha.slice(0,10)):''}.</p>`:''}<p class="hint">Sin esta revisión, el pedido no puede pasar a Aprobado.</p></fieldset>`}
   if(t==='guests'){const sel=new Set((Array.isArray(v)?v:[]).map(x=>x.toLowerCase()));const team=TEAM();return `<fieldset class="full guests" id="f_${k}"><legend>${l}</legend>${team.length?team.map(p=>`<label><input type="checkbox" value="${esc(p.mail)}" ${sel.has(p.mail.toLowerCase())?'checked':''}> ${esc(p.nombre)} <span class="m">${esc(p.mail)}</span></label>`).join(''):'<p class="hint">Cargá los mails del equipo en Ajustes.</p>'}</fieldset>`}
-  if(t==='int'||t==='money')return `<label class="f">${l}<input id="f_${k}" type="text" inputmode="numeric" data-num value="${v===''?'':esc(fmtNum(v))}" placeholder="${t==='money'?'150.000':'25.000'}"></label>`;
+  if(t==='int'||t==='money')return `<label class="f">${l}<input id="f_${k}" type="text" inputmode="numeric" data-num value="${v===''?'':esc(fmtNum(v))}" placeholder="${t==='money'?'150.000':typeof o==='string'?o:'25.000'}"></label>`;
   if(t==='select'){const opts=[...o];if(v&&!opts.includes(v))opts.push(v);return `<label class="f">${l}<select id="f_${k}">${opts.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x||'—')}</option>`).join('')}</select></label>`}
-  if(t==='textarea')return `<label class="f full">${l}<textarea id="f_${k}">${esc(v)}</textarea></label>`;
+  if(t==='head')return `<h3 class="fhead">${esc(l)}</h3>`;
+  if(t==='textarea')return `<label class="f full">${l}<textarea id="f_${k}"${typeof o==='string'?` placeholder="${esc(o)}"`:''}>${esc(v)}</textarea></label>`;
   if(t==='files')return `<div class="full"><label class="f">${l} (imágenes, PDF o video)<input id="f_file" type="file" multiple accept="image/*,application/pdf,video/mp4" ${S.assets?'':'disabled'}></label>${S.assets?'':'<p class="hint">Para subir archivos necesitás permiso de edición. Mientras tanto, pegá el link.</p>'}<div id="f_fl" class="thumbs"></div></div>`;
   const ph=typeof o==='string'?` placeholder="${esc(o)}"`:t==='url'?' placeholder="https://"':'';
   return `<label class="f${t==='url'?' full':''}">${l}<input id="f_${k}" type="${t||'text'}" value="${esc(v)}"${ph}${t==='number'?' min="0"':''}></label>`};
@@ -657,7 +707,7 @@ function openForm(title,fields,data,onSave,onDel){
   ${onDel&&(data.creadoPor||data.editadoPor)?`<p class="meta">${data.creadoPor?'Lo cargó '+esc(data.creadoPor)+(data.creado?' el '+fShort(data.creado.slice(0,10)):''):''}${data.creadoPor&&data.editadoPor?' · ':''}${data.editadoPor?'Última edición: '+esc(data.editadoPor)+(data.actualizado?' el '+fShort(data.actualizado.slice(0,10)):''):''}</p>`:''}</form></div></div>`;
  const drawFiles=()=>{const el=$('#f_fl');if(el)el.innerHTML=files.map((f,i)=>{const u=esc(fileUrl(f.id));return `<a ${u?`href="${u}"`:''} target="_blank" rel="noopener">${u&&/^image\//.test(f.type||'')?`<img src="${u}" alt="">`:''}<span><i class="fn">${esc(f.name)}</i><button type="button" class="x" data-rf="${i}" aria-label="Quitar ${esc(f.name)}">×</button></span></a>`}).join('')};
  drawFiles();S.redraw=drawFiles;
- const scan=()=>{const w=$('#f_cw');if(!w)return;const txt=fields.filter(f=>['titulo','copy','campana'].includes(f[0])).map(f=>$('#f_'+f[0])?.value||'').join(' ');const hits=CLAIM_WORDS.filter(([re])=>re.test(txt)).map(x=>x[1]);w.innerHTML=hits.length?`<div class="warnbox">Ojo, el texto menciona: ${hits.map(esc).join(', ')}. Revisalo con las reglas.</div>`:''};
+ const scan=()=>{const w=$('#f_cw');if(!w)return;const txt=fields.filter(f=>['titulo','copy','campana','slides'].includes(f[0])).map(f=>$('#f_'+f[0])?.value||'').join(' ');const hits=CLAIM_WORDS.filter(([re])=>re.test(txt)).map(x=>x[1]);w.innerHTML=hits.length?`<div class="warnbox">Ojo, el texto menciona: ${hits.map(esc).join(', ')}. Revisalo con las reglas.</div>`:''};
  scan();$('#mf').addEventListener('input',scan);
  $('#f_fl')?.addEventListener('click',e=>{const b=e.target.closest('[data-rf]');if(b){e.preventDefault();files.splice(+b.dataset.rf,1);drawFiles()}});
  $('#f_file')?.addEventListener('change',async e=>{const list=[...e.target.files];if(!list.length||!S.assets)return;$('#msave').disabled=true;
@@ -666,7 +716,7 @@ function openForm(title,fields,data,onSave,onDel){
  $('#mod').addEventListener('click',e=>{if(e.target.id==='mod'||e.target.closest('[data-close]'))closeModal()});
  $('#mf').addEventListener('input',e=>{const i=e.target;if(i.dataset.num===undefined)return;const d=i.value.replace(/\D/g,'');i.value=d?fmtNum(+d):''});
  $('#mf').addEventListener('submit',async e=>{e.preventDefault();const out={...data};
-  for(const [k,l,t] of fields){if(t==='files'){out.archivos=files;continue}if(t==='claims'){const ok=$('#f_'+k+'_ok').checked,prev=data[k]||{};out[k]=ok?(prev.ok?prev:{ok:true,por:S.me||S.user||'',fecha:new Date().toISOString()}):{ok:false};continue}if(t==='guests'){out[k]=[...document.querySelectorAll('#f_'+k+' input:checked')].map(i=>i.value);continue}let v=$('#f_'+k).value;if(t==='number')v=v===''?'':Number(v);else if(t==='int'||t==='money'){const d=v.replace(/\D/g,'');v=d?Number(d):''}else v=v.trim?v.trim():v;
+  for(const [k,l,t] of fields){if(t==='head')continue;if(t==='files'){out.archivos=files;continue}if(t==='claims'){const ok=$('#f_'+k+'_ok').checked,prev=data[k]||{};out[k]=ok?(prev.ok?prev:{ok:true,por:S.me||S.user||'',fecha:new Date().toISOString()}):{ok:false};continue}if(t==='guests'){out[k]=[...document.querySelectorAll('#f_'+k+' input:checked')].map(i=>i.value);continue}let v=$('#f_'+k).value;if(t==='number')v=v===''?'':Number(v);else if(t==='int'||t==='money'){const d=v.replace(/\D/g,'');v=d?Number(d):''}else v=v.trim?v.trim():v;
    if(l.endsWith('*')&&!v){toast('Falta: '+l.replace(' *','').toLowerCase());$('#f_'+k).focus();return}out[k]=v}
   if(fields.some(f=>f[2]==='claims')&&out.estado==='Aprobado'&&!out.claims?.ok){toast('Antes de aprobar, completá la revisión de claims');return}
   try{await onSave(out);const kept=new Set(files.map(f=>f.id));rmFiles(added.filter(id=>!kept.has(id)));S.cleanup=null;closeModal()}catch(err){}});
@@ -689,7 +739,7 @@ const MOV=['redes','disenos','ads'];
 function moveData(v,from,to){
  const d={...v};
  const fe=M[from].est,te=M[to].est,i=fe.indexOf(d.estado);
- d.estado=i<=0?te[0]:i===fe.length-1?te.at(-1):te[Math.min(i,te.length-2)];
+ d.estado=i>=finIdx(from)?te[finIdx(to)]:i<=0?te[0]:te[Math.min(i,finIdx(to)-1)];
  const fmt={redes:'formato',disenos:'tipo',ads:'formatos'},txt={redes:'detalle',disenos:'detalle',ads:'copy'};
  if(d[fmt[from]]&&!d[fmt[to]]){d[fmt[to]]=d[fmt[from]];if(fmt[to]!==fmt[from])delete d[fmt[from]]}
  if(d[txt[from]]&&!d[txt[to]]){d[txt[to]]=d[txt[from]];if(txt[to]!==txt[from])delete d[txt[from]]}
@@ -700,7 +750,7 @@ function edit(col,id,extra={}){
  const cur=id?{...S[col][id]}:null;
  if(cur&&cur.pide&&!cur.asigno)cur.asigno=cur.pide;
  let fields,name,base,nuevo;
- if(M[col]){fields=M[col].f.map(f=>f[0]==='estado'?[f[0],f[1],'select',M[col].est]:f);nuevo=M[col].nuevo;name=nuevo.replace(/^Nuev[oa] /,'');base={estado:M[col].est[0],asigno:S.me||'',fechaAsig:today()};
+ if(M[col]){fields=M[col].f.map(f=>f[0]==='estado'?[f[0],f[1],'select',M[col].est]:f);nuevo=M[col].nuevo;name=nuevo.replace(/^Nuev[oa] /,'');base={estado:M[col].est[0],asigno:S.me||'',fechaAsig:today()};if(col==='ads')base={...base,revisa:NAMES().includes('Lucía')?'Lucía':'',resp:NAMES().includes('Victoria')?'Victoria':''};
   if(MOV.includes(col)){fields=[['_sec','Sección','select',MOV.map(k=>M[k].tab)],...fields];extra={_sec:M[col].tab,...extra}}}
  else if(col==='influencers'){const u=(extra.clase||cur?.clase)==='ugc'||(cur&&isU(cur));const sp=u?UGC_SPEC:INF_SPEC;[name,fields,,nuevo]=sp;base=sp[2]()}
  else{[name,fields,,nuevo]=SPEC[col];base=SPEC[col][2]()}

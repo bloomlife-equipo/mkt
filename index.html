@@ -126,7 +126,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <style>
 .board{display:grid;grid-template-columns:repeat(var(--n),minmax(250px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
 .coms .cl{display:block;font-size:13.5px;margin-bottom:6px;color:var(--mut,#5b6b5e)}.coms ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}.coms li{background:var(--sf2,#f1f4ec);border-radius:12px;padding:8px 12px;font-size:14px}.coms li div{white-space:pre-wrap;margin-top:2px}.coms textarea{width:100%;min-height:70px;box-sizing:border-box;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink)}
-.chatlist{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px 10px}.msg{max-width:78%;background:var(--sf2,#eef2e8);border-radius:16px 16px 16px 4px;padding:9px 13px;align-self:flex-start}.msg.mine{align-self:flex-end;background:#e9edc9;border-radius:16px 16px 4px 16px}.msg .mh{font-size:13px}.msg .mt{white-space:pre-wrap;margin-top:3px;font-size:15px}.msg .ma{display:flex;gap:12px;margin-top:4px}.lk{background:none;border:0;padding:0;font-size:12.5px;color:var(--deep);text-decoration:underline;cursor:pointer}.chatf{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:end;border-top:1px solid var(--line);padding-top:12px}.chatf textarea{font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);resize:vertical;min-height:44px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media(max-width:600px){.chatf{grid-template-columns:1fr}.msg{max-width:92%}}
+.ini{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,27vw,400px);grid-template-areas:"hero side" "rest side";column-gap:18px;align-items:start}.ini-hero{grid-area:hero}.ini-rest{grid-area:rest}.ini-side{grid-area:side;position:sticky;top:84px;align-self:start}
+.ini-side .chat{display:flex;flex-direction:column;height:calc(100vh - 104px);min-height:440px;padding-bottom:14px}.ini-side .chatlist{flex:1;max-height:none}.ini-side .msg{max-width:88%}
+@media(max-width:1050px){.ini{grid-template-columns:1fr;grid-template-areas:"hero" "side" "rest"}.ini-side{position:static;margin-bottom:18px}.ini-side .chat{height:auto;min-height:0}.ini-side .chatlist{max-height:340px}}
+.mention[hidden]{display:none!important}@media(min-width:1051px){.ini-hero .hero h1{font-size:clamp(28px,3.2vw,60px)}.ini-hero .hero .lg-icon{right:clamp(12px,2.5vw,40px);width:clamp(90px,11vw,170px);height:clamp(90px,11vw,170px);opacity:.45}}
+.chatin{position:relative}.mention{position:absolute;bottom:calc(100% + 6px);left:0;min-width:200px;background:var(--sf,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:4px;z-index:5;display:grid}.mo{background:none;border:0;text-align:left;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:14px}.mo.on,.mo:hover{background:#e9edc9}
+.mchips{gap:6px;margin-top:8px}.chip{border:1px solid var(--line);background:var(--sf,#fff);border-radius:999px;padding:3px 10px;font-size:12.5px;cursor:pointer;color:var(--deep)}.chip:hover{background:#e9edc9}.men{color:var(--deep);background:#e9edc9;border-radius:6px;padding:0 3px;font-weight:600}.msg.tome{box-shadow:inset 3px 0 0 #b9a43a}
+.chatlist{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px 10px}.msg{max-width:78%;background:var(--sf2,#eef2e8);border-radius:16px 16px 16px 4px;padding:9px 13px;align-self:flex-start}.msg.mine{align-self:flex-end;background:#e9edc9;border-radius:16px 16px 4px 16px}.msg .mh{font-size:13px}.msg .mt{white-space:pre-wrap;margin-top:3px;font-size:15px}.msg .ma{display:flex;gap:12px;margin-top:4px}.lk{background:none;border:0;padding:0;font-size:12.5px;color:var(--deep);text-decoration:underline;cursor:pointer}.chatf{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;border-top:1px solid var(--line);padding-top:12px}.chatf textarea{width:100%;box-sizing:border-box;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);resize:vertical;min-height:44px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}@media(max-width:600px){.chatf{grid-template-columns:1fr}.msg{max-width:92%}}
 .col .paso{margin:-4px 0 10px;font-size:12.5px;color:var(--mut,#5b6b5e)}.fg .fhead{grid-column:1/-1;margin:10px 0 -4px;font-size:15px;padding-top:10px;border-top:1px solid var(--line)}.fg .fhead:first-child{border-top:0;padding-top:0;margin-top:0}
 .col{background:var(--sf2);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:220px}
 .col>h3{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:2px 4px}
@@ -425,21 +431,49 @@ function vMio(){
 const LINES=`<svg class="lines" viewBox="0 0 560 320" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" fill="none" stroke="#f2ec9b" stroke-width="1.6"><path d="M560 60H420a14 14 0 0 0-14 14v52a14 14 0 0 1-14 14H250"/><circle cx="250" cy="140" r="4" fill="#f2ec9b"/><path d="M560 250H470a14 14 0 0 1-14-14v-30"/><circle cx="456" cy="206" r="4" fill="#f2ec9b"/><path d="M330 0v20a14 14 0 0 0 14 14h40" opacity=".7"/><circle cx="384" cy="34" r="3.5" fill="#f2ec9b" opacity=".7"/></svg><i class="lg lg-icon" aria-hidden="true"></i>`;
 const open=k=>arr(k).filter(x=>abierta(k,x));
 function chatCuando(iso){const d=new Date(iso),h=d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}),f=iso.slice(0,10);const loc=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);return (loc===today()?'hoy':fShort(loc))+' · '+h}
+const normN=t=>(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const ALIAS={vicky:'Victoria',vicki:'Victoria',vic:'Victoria',lu:'Lucía',lucia:'Lucía',seba:'Sebastián',sebas:'Sebastián',pau:'Paula',nati:'Natalia',admin:'Administración'};
+function mencionados(texto){
+ const ns=NAMES(),out=new Set();let todos=false;
+ (texto.match(/@[A-Za-zÀ-ÿ]+/g)||[]).forEach(w=>{const k=normN(w.slice(1));
+  if(k==='todos'||k==='equipo'){todos=true;return}
+  const n=ns.find(x=>normN(x)===k)||(ALIAS[k]&&ns.includes(ALIAS[k])?ALIAS[k]:null)||ns.find(x=>k.length>=3&&normN(x).startsWith(k));
+  if(n)out.add(n)});
+ return todos?['todos']:[...out];
+}
+const paraTxt=m=>Array.isArray(m.para)?(m.para.includes('todos')?'todo el equipo':m.para.join(', ')):(m.para||'');
+const conMenciones=t=>esc(t).replace(/@([A-Za-zÀ-ÿ]+)/g,'<b class="men">@$1</b>');
 function vChat(){
- const ms=arr('chat').filter(m=>m.texto).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).slice(-60);
- return `<div class="card chat" style="margin-top:16px"><div class="row between"><h2>Preguntas y charla del equipo</h2><span class="m">${ms.length?ms.length+' mensaje'+(ms.length>1?'s':''):''}</span></div>
-  <div class="chatlist" id="chatlist">${ms.length?ms.map(m=>{const mio=S.me&&m.por===S.me;return `<div class="msg${mio?' mine':''}"><div class="mh"><b>${esc(m.por||'Alguien')}</b><span class="m">${m.para?' → '+esc(m.para):''}${m.fecha?' · '+chatCuando(m.fecha)+' h':''}</span></div><div class="mt">${esc(m.texto)}</div><div class="ma">${!mio&&m.por?`<button class="lk" data-resp="${esc(m.por)}">Responder</button>`:''}${mio?`<button class="lk" data-chatdel="${esc(m.id)}">Borrar</button>`:''}</div></div>`}).join(''):'<p class="empty">Todavía no hay mensajes. Dejá una pregunta para el equipo.</p>'}</div>
-  <form class="chatf" id="chatf"><label class="fil"><span class="sr">Para</span><select id="chatPara"><option value="">Todo el equipo</option>${NAMES().filter(n=>n!==S.me).map(n=>`<option${S.chatPara===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label><textarea id="chatIn" rows="2" placeholder="Escribí una pregunta o un mensaje…">${esc(S.chatDraft||'')}</textarea><button class="btn pri">Enviar</button></form>
-  <p class="m" style="margin:6px 0 0">Si elegís a una persona en “Para”, le llega el mensaje por mail.</p></div>`;
+ const ms=arr('chat').filter(m=>m.texto).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).slice(-80);
+ return `<div class="card chat"><div class="row between"><h2>Charla del equipo</h2><span class="m">${ms.length?ms.length+' mensaje'+(ms.length>1?'s':''):''}</span></div>
+  <div class="chatlist" id="chatlist">${ms.length?ms.map(m=>{const mio=S.me&&m.por===S.me,pt=paraTxt(m),aMi=S.me&&(Array.isArray(m.para)?m.para.includes(S.me)||m.para.includes('todos'):m.para===S.me);return `<div class="msg${mio?' mine':''}${aMi&&!mio?' tome':''}"><div class="mh"><b>${esc(m.por||'Alguien')}</b><span class="m">${pt?' → '+esc(pt):''}${m.fecha?' · '+chatCuando(m.fecha)+' h':''}</span></div><div class="mt">${conMenciones(m.texto)}</div><div class="ma">${!mio&&m.por?`<button class="lk" data-resp="${esc(m.por)}">Responder</button>`:''}${mio?`<button class="lk" data-chatdel="${esc(m.id)}">Borrar</button>`:''}</div></div>`}).join(''):'<p class="empty">Todavía no hay mensajes. Dejá una pregunta para el equipo.</p>'}</div>
+  <form class="chatf" id="chatf"><div class="chatin"><div class="mention" id="mention" hidden></div><textarea id="chatIn" rows="2" placeholder="Escribí un mensaje. Usá @ para mencionar" aria-label="Mensaje">${esc(S.chatDraft||'')}</textarea></div><button class="btn pri">Enviar</button></form>
+  <div class="row mchips" aria-label="Mencionar">${['todos',...NAMES().filter(n=>n!==S.me)].map(n=>`<button type="button" class="chip" data-men="${esc(n)}">@${esc(n==='todos'?'todos':n)}</button>`).join('')}</div>
+  <p class="m" style="margin:6px 0 0">A quien mencionás con @ le llega el mensaje por mail. @todos avisa a todo el equipo.</p></div>`;
+}
+function insertarMencion(n,reemplazar){
+ const ta=$('#chatIn');if(!ta)return;const pos=ta.selectionStart??ta.value.length;let antes=ta.value.slice(0,pos);const despues=ta.value.slice(pos);
+ if(reemplazar)antes=antes.replace(/@[A-Za-zÀ-ÿ]*$/,'');else if(antes&&!/\s$/.test(antes))antes+=' ';
+ const tag='@'+(n==='todos'?'todos':n)+' ';ta.value=antes+tag+despues;S.chatDraft=ta.value;ta.focus();const c=(antes+tag).length;ta.setSelectionRange(c,c);ocultarMencion();
+}
+function ocultarMencion(){const b=$('#mention');if(b){b.hidden=true;b.innerHTML=''}}
+function sugerirMencion(){
+ const ta=$('#chatIn'),b=$('#mention');if(!ta||!b)return;const m=ta.value.slice(0,ta.selectionStart).match(/@([A-Za-zÀ-ÿ]*)$/);
+ if(!m){ocultarMencion();return}
+ const k=normN(m[1]),ops=['todos',...NAMES().filter(n=>n!==S.me)].filter(n=>!k||normN(n).startsWith(k)||Object.entries(ALIAS).some(([a,v])=>v===n&&a.startsWith(k)));
+ if(!ops.length){ocultarMencion();return}
+ b.innerHTML=ops.map((n,i)=>`<button type="button" class="mo${i===0?' on':''}" data-mo="${esc(n)}">@${esc(n)}${n==='todos'?' <span class="m">todo el equipo</span>':''}</button>`).join('');b.hidden=false;
 }
 async function mandarChat(){
  const ta=$('#chatIn'),texto=(ta?.value||'').trim();if(!texto)return;
  if(!S.me&&!S.user){quienSos(()=>mandarChat());return}
- const para=$('#chatPara').value,por=S.me||S.user,fecha=new Date().toISOString(),id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
- S.chatDraft='';S.chatPara='';
+ const por=S.me||S.user,para=mencionados(texto),fecha=new Date().toISOString(),id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ S.chatDraft='';ocultarMencion();
  try{await save('chat',id,{por,para,texto,fecha})}catch(e){S.chatDraft=texto;toast('No se pudo enviar');return}
  render();setTimeout(()=>{const l=$('#chatlist');if(l)l.scrollTop=l.scrollHeight;$('#chatIn')?.focus()},30);
- if(para&&puenteOk())mandar(para,'Mensaje de '+por+' en Bloom Life',mailHTML(`${por} te dejó un mensaje en el inicio del espacio del equipo.`,'Preguntas y charla del equipo',[['De',por],['Para',para]],texto,'inicio'));
+ if(!puenteOk())return;
+ const dest=(para.includes('todos')?NAMES():para).filter(n=>n!==por&&mailDe(n));
+ dest.forEach(n=>mandar(n,'Mensaje de '+por+' en Bloom Life',mailHTML(`${por} te mencionó en la charla del equipo.`,'Charla del equipo',[['De',por],['Para',paraTxt({para})]],texto,'inicio')));
 }
 function editAtajos(){
  const at=[...(S.config.atajos?.lista||[])];
@@ -465,9 +499,10 @@ function vInicio(){
  const mio=mine(),late=mio.filter(x=>x.fecha&&x.fecha<hoy).length;
  const atajos=(S.config.atajos?.lista||[]).filter(a=>safeUrl(a.url));
  const add=(h,a)=>`<div class="row between"><h2>${h}</h2><button class="btn sm ghost" ${a}>Agregar</button></div>`;
- return `<section class="hero"><h1 class="disp"><span>Hola,</span><span>equipo Bloom Life</span></h1><p class="sub">Lo que se mueve en Bloom Life hoy, ${dow(hoy)} ${fLong(hoy)}.</p>${LINES}
-  <div class="acts row"><button class="btn" data-new="reuniones">Agendar reunión</button><button class="btn" data-pick>Nueva tarea</button>${S.me?`<button class="btn pri" data-go="mio">Lo mío · ${mio.length}${late?` (${late} atrasada${late>1?'s':''})`:''}</button>`:''}</div></section>
- <div class="kpis">
+ return `<div class="ini"><div class="ini-hero"><section class="hero"><h1 class="disp"><span>Hola,</span><span>equipo Bloom Life</span></h1><p class="sub">Lo que se mueve en Bloom Life hoy, ${dow(hoy)} ${fLong(hoy)}.</p>${LINES}
+  <div class="acts row"><button class="btn" data-new="reuniones">Agendar reunión</button><button class="btn" data-pick>Nueva tarea</button>${S.me?`<button class="btn pri" data-go="mio">Lo mío · ${mio.length}${late?` (${late} atrasada${late>1?'s':''})`:''}</button>`:''}</div></section></div>
+ <aside class="ini-side" aria-label="Charla del equipo">${vChat()}</aside>
+ <div class="ini-rest"><div class="kpis">
   <button class="kpi hot" data-tab="redes"><b>${open('redes').length}</b><span>Piezas para redes en curso</span></button>
   <button class="kpi" data-tab="disenos"><b>${open('disenos').length}</b><span>Diseños aparte en curso</span></button>
   <button class="kpi" data-tab="ads"><b>${open('ads').length}</b><span>Pedidos de Meta Ads sin aprobar</span></button>
@@ -478,8 +513,7 @@ function vInicio(){
   <div class="card">${add('Próximas reuniones','data-new="reuniones"')}${reu.length?`<div class="list">${reu.map(r=>`<div class="li click" data-open="reuniones" data-id="${esc(r.id)}"><div><div class="t">${esc(r.titulo)}</div><div class="m">${dow(r.fecha)} ${fLong(r.fecha)}${r.hora?' · '+esc(r.hora)+' h':''}${(r.ausentes||[]).length?' · no va: '+r.ausentes.map(x=>esc(x.nombre)).join(', '):''}</div></div>${safeUrl(r.link)?`<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener">Meet</a>`:`<span class="pill">${esc(r.modo||'')}</span>`}</div>`).join('')}</div>`:'<p class="empty">No hay reuniones agendadas.</p>'}</div>
   <div class="card">${add('Influencers y UGC por recibir','data-pickc')}${inf.length?`<div class="list">${inf.map(i=>`<div class="li click" data-open="influencers" data-id="${esc(i.id)}"><div><div class="t">${esc(i.nombre)}</div><div class="m">${isU(i)?'UGC':'Influencer'} · ${esc(i.tipo)} · ${esc(i.estado)}</div></div><span class="m">${fInf(i)?fShort(fInf(i)):'sin fecha'}</span></div>`).join('')}</div>`:'<p class="empty">Ninguna confirmada por ahora.</p>'}</div>
  </div>
- ${vChat()}
- <div class="card" style="margin-top:16px"><div class="row between"><h2>Atajos</h2><button class="btn sm ghost" data-atajo>Agregar atajo</button></div><div class="row">${atajos.length?atajos.map(a=>`<a class="btn ghost" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre)}</a>`).join(''):'<p class="empty">Todavía no hay atajos.</p>'}</div></div>`;
+ <div class="card" style="margin-top:16px"><div class="row between"><h2>Atajos</h2><button class="btn sm ghost" data-atajo>Agregar atajo</button></div><div class="row">${atajos.length?atajos.map(a=>`<a class="btn ghost" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre)}</a>`).join(''):'<p class="empty">Todavía no hay atajos.</p>'}</div></div></div></div>`;
 }
 
 /* ---------- TABLEROS ---------- */
@@ -855,7 +889,10 @@ document.addEventListener('click',async e=>{
  if(el=t.closest('[data-resumen]')){abrirResumen(el.dataset.resumen);return}
  if(el=t.closest('[data-mio-todas]')){S.mioTodas=!S.mioTodas;render();return}
  if(el=t.closest('[data-atajo]')){editAtajos();return}
- if(el=t.closest('[data-resp]')){S.chatPara=el.dataset.resp;const sp=$('#chatPara');if(sp)sp.value=el.dataset.resp;$('#chatIn')?.focus();return}
+ if(el=t.closest('[data-resp]')){insertarMencion(el.dataset.resp);return}
+ if(el=t.closest('[data-men]')){insertarMencion(el.dataset.men);return}
+ if(el=t.closest('[data-mo]')){insertarMencion(el.dataset.mo,true);return}
+ if(!t.closest('#mention')&&t.id!=='chatIn')ocultarMencion();
  if(el=t.closest('[data-chatdel]')){const id=el.dataset.chatdel;if(await ask('¿Borrar este mensaje?','Borrar')){try{await S.db.from('registros').delete().eq('coleccion','chat').eq('id',id);delete S.chat[id];render()}catch(err){toast('No se pudo borrar')}}return}
  if(el=t.closest('[data-yo-clear]')){try{localStorage.removeItem('bl_yo')}catch(err){}render();return}
  if(el=t.closest('[data-resend]')){S.sent='';render();return}
@@ -884,9 +921,14 @@ document.addEventListener('click',async e=>{
  if(el=t.closest('.kpi[data-tab]')){go(el.dataset.tab==='marketing'?'mkt':el.dataset.tab);return}
 });
 $('#main').addEventListener('submit',e=>{if(e.target.id==='chatf'){e.preventDefault();mandarChat()}});
-$('#main').addEventListener('input',e=>{if(e.target.id==='chatIn')S.chatDraft=e.target.value});
-$('#main').addEventListener('keydown',e=>{if(e.target.id==='chatIn'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();mandarChat()}});
-$('#main').addEventListener('change',e=>{const t=e.target;if(t.id==='chatPara'){S.chatPara=t.value;return}if(t.dataset.igasig!==undefined){if(t.value)igAsignar(t.dataset.igasig,t.value);return}if(t.dataset.yo!==undefined){try{localStorage.setItem('bl_yo',t.value)}catch(err){}render();return}if(t.dataset.fil!==undefined){S.fil[t.dataset.fil]=t.value;render()}else if(t.dataset.inf!==undefined){S.infFil=t.value;render()}});
+$('#main').addEventListener('input',e=>{if(e.target.id==='chatIn'){S.chatDraft=e.target.value;sugerirMencion()}});
+$('#main').addEventListener('keydown',e=>{if(e.target.id!=='chatIn')return;const b=$('#mention');
+ if(b&&!b.hidden){const os=[...b.querySelectorAll('[data-mo]')],i=os.findIndex(o=>o.classList.contains('on'));
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=(i+(e.key==='ArrowDown'?1:-1)+os.length)%os.length;os.forEach((o,k)=>o.classList.toggle('on',k===n));return}
+  if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();insertarMencion(os[Math.max(i,0)].dataset.mo,true);return}
+  if(e.key==='Escape'){ocultarMencion();return}}
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();mandarChat()}});
+$('#main').addEventListener('change',e=>{const t=e.target;if(t.dataset.igasig!==undefined){if(t.value)igAsignar(t.dataset.igasig,t.value);return}if(t.dataset.yo!==undefined){try{localStorage.setItem('bl_yo',t.value)}catch(err){}render();return}if(t.dataset.fil!==undefined){S.fil[t.dataset.fil]=t.value;render()}else if(t.dataset.inf!==undefined){S.infFil=t.value;render()}});
 $('#main').addEventListener('submit',async e=>{
  if(e.target.id==='lf'){e.preventDefault();await sendLink();return}
  if(e.target.id!=='cf')return;e.preventDefault();

@@ -498,8 +498,8 @@ function comentar(k,id){
  const draw=()=>{const x=S[k][id];if(!x){closeModal();return}const cs=x.coment||[],inv=involucrados(k,x);
   return `<div class="modal" id="mod"><div class="card" role="dialog" aria-modal="true" aria-label="Comentarios" style="max-width:560px"><div class="row between" style="align-items:flex-start"><div><p class="m" style="margin:0">${esc(M[k].tab)} · ${esc(x.estado||'')}</p><h2 style="margin-top:2px">${esc(x.titulo||'')}</h2></div><button class="btn sm ghost" data-close aria-label="Cerrar">Cerrar</button></div>
   <div class="chatlist" id="comlist" style="max-height:46vh">${cs.length?cs.map(c=>{const mio=S.me&&c.por===S.me;return `<div class="msg${mio?' mine':''}"><div class="mh"><b>${esc(c.por||'Alguien')}</b><span class="m">${c.fecha?' · '+chatCuando(c.fecha)+' h':''}</span></div><div class="mt">${conMenciones(c.texto)}</div></div>`}).join(''):'<p class="empty">Todavía no hay comentarios en esta tarea.</p>'}</div>
-  <textarea id="comIn" rows="3" placeholder="Escribí tu comentario o pregunta. Usá @ para sumar a alguien más" style="width:100%;box-sizing:border-box;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;margin-top:10px"></textarea>
-  <div class="row between" style="margin-top:8px"><span class="m">${inv.length?'Le llega por mail a: '+inv.map(esc).join(', '):'Nadie más tiene esta tarea: mencioná con @ a quien quieras avisar.'}</span><button class="btn pri" id="comOk">Comentar</button></div></div></div>`};
+  <textarea id="comIn" rows="3" placeholder="Escribí una nota o pregunta. Usá @ para avisarle a alguien" style="width:100%;box-sizing:border-box;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;margin-top:10px"></textarea>
+  <div class="row between" style="margin-top:8px"><span class="m">Queda como nota de la tarea. Solo le llega por mail a quien menciones con @${inv.length?' (por ejemplo @'+esc(inv[0])+')':''}.</span><button class="btn pri" id="comOk">Comentar</button></div></div></div>`};
  const bind=()=>{const l=$('#comlist');if(l)l.scrollTop=l.scrollHeight;setTimeout(()=>$('#comIn')?.focus(),30);
   $('#mod').addEventListener('click',async e=>{if(e.target.id==='mod'||e.target.closest('[data-close]')){closeModal();return}if(e.target.closest('#comOk'))enviar()});
   $('#comIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();enviar()}})};
@@ -764,12 +764,14 @@ function avisarTarea(col,id,v,prev){
  if((v.archivos||[]).length>(prev.archivos||[]).length)ev.push('subió archivos');
  if((v.fecha||'')!==(prev.fecha||''))ev.push(v.fecha?`cambió el deadline al ${dow(v.fecha)} ${fLong(v.fecha)}`:'sacó el deadline');
  const nc=(v.coment||[]).slice((prev.coment||[]).length);
- if(nc.length){ev.push(nc.length>1?'dejó comentarios':'dejó un comentario');texto=nc.map(c=>c.texto).join('\n\n')}
- if(!ev.length)return;
- const inv=new Set(col==='ads'?[v.resp,v.revisa||'Lucía',...(nc.length?[v.asigno||v.pide]:[])]:[v.resp,v.asigno||v.pide]);
- nc.forEach(c=>{const m=mencionados(c.texto||'');(m.includes('todos')?NAMES():m).forEach(n=>inv.add(n))});
  const quien=nc.length&&!S.me?(nc[0].por||yo):yo;
- [...inv].filter(n=>n&&!ya.has(n)&&n!==quien).forEach(n=>mandar(n,(nc.length&&ev.length===1?'Comentario en: ':'Novedades en: ')+v.titulo,mailHTML(`${quien} ${ev.join(', ')}.`,v.titulo,filas,texto,col)));
+ // los comentarios son notas: solo avisan a quien se menciona con @
+ if(nc.length){const men=new Set();nc.forEach(c=>{const m=mencionados(c.texto||'');(m.includes('todos')?NAMES():m).forEach(n=>men.add(n))});
+  const txt=nc.map(c=>c.texto).join('\n\n');
+  [...men].filter(n=>n&&n!==quien&&n!==S.me).forEach(n=>{ya.add(n);mandar(n,'Te mencionaron en: '+v.titulo,mailHTML(`${quien} te mencionó en un comentario de la tarea.`,v.titulo,filas,txt,col))})}
+ if(!ev.length)return;
+ const inv=new Set(col==='ads'?[v.resp,v.revisa||'Lucía']:[v.resp,v.asigno||v.pide]);
+ [...inv].filter(n=>n&&!ya.has(n)&&n!==quien).forEach(n=>mandar(n,'Novedades en: '+v.titulo,mailHTML(`${quien} ${ev.join(', ')}.`,v.titulo,filas,'',col)));
 }
 function avisarPago(id,v,prev){
  const quien=S.config.puente?.pagos;if(!quien||!puenteOk())return;
@@ -803,7 +805,7 @@ function openForm(title,fields,data,onSave,onDel){
   if(t==='guests'){const sel=new Set((Array.isArray(v)?v:[]).map(x=>x.toLowerCase()));const team=TEAM();return `<fieldset class="full guests" id="f_${k}"><legend>${l}</legend>${team.length?team.map(p=>`<label><input type="checkbox" value="${esc(p.mail)}" ${sel.has(p.mail.toLowerCase())?'checked':''}> ${esc(p.nombre)} <span class="m">${esc(p.mail)}</span></label>`).join(''):'<p class="hint">Cargá los mails del equipo en Ajustes.</p>'}</fieldset>`}
   if(t==='int'||t==='money')return `<label class="f">${l}<input id="f_${k}" type="text" inputmode="numeric" data-num value="${v===''?'':esc(fmtNum(v))}" placeholder="${t==='money'?'150.000':typeof o==='string'?o:'25.000'}"></label>`;
   if(t==='select'){const opts=[...o];if(v&&!opts.includes(v))opts.push(v);return `<label class="f">${l}<select id="f_${k}">${opts.map(x=>`<option value="${esc(x)}" ${x===v?'selected':''}>${esc(x||'—')}</option>`).join('')}</select></label>`}
-  if(t==='comments'){const cs=Array.isArray(v)?v:[];return `<div class="full coms"><span class="cl">${l}</span>${cs.length?`<ul>${cs.map(c=>`<li><b>${esc(c.por||'Alguien')}</b> <span class="m">${c.fecha?fShort(c.fecha.slice(0,10)):''}</span><div>${esc(c.texto)}</div></li>`).join('')}</ul>`:''}<textarea id="f_${k}" placeholder="Escribí un comentario: le llega por mail a quien tiene la tarea"></textarea></div>`}
+  if(t==='comments'){const cs=Array.isArray(v)?v:[];return `<div class="full coms"><span class="cl">${l}</span>${cs.length?`<ul>${cs.map(c=>`<li><b>${esc(c.por||'Alguien')}</b> <span class="m">${c.fecha?fShort(c.fecha.slice(0,10)):''}</span><div>${esc(c.texto)}</div></li>`).join('')}</ul>`:''}<textarea id="f_${k}" placeholder="Escribí una nota o comentario. Solo le llega por mail a quien menciones con @ (por ejemplo @Seba)"></textarea></div>`}
   if(t==='head')return `<h3 class="fhead">${esc(l)}</h3>`;
   if(t==='textarea')return `<label class="f full">${l}<textarea id="f_${k}"${typeof o==='string'?` placeholder="${esc(o)}"`:''}>${esc(v)}</textarea></label>`;
   if(t==='files')return `<div class="full"><label class="f">${l} (imágenes, PDF o video)<input id="f_file" type="file" multiple accept="image/*,application/pdf,video/mp4" ${S.assets?'':'disabled'}></label>${S.assets?'':'<p class="hint">Para subir archivos necesitás permiso de edición. Mientras tanto, pegá el link.</p>'}<div id="f_fl" class="thumbs"></div></div>`;

@@ -61,6 +61,13 @@ function reunion_(p) {
   };
   if (p.lugar) ev.location = String(p.lugar);
 
+  /* Reuniones que se repiten: todas las semanas (1) o cada 2 semanas (2), con fecha de fin opcional. */
+  const cada = Number(p.repetir) || 0;
+  if (cada > 0) {
+    const hasta = /^\d{4}-\d{2}-\d{2}$/.test(p.hasta || '') ? ';UNTIL=' + p.hasta.replace(/-/g, '') + 'T235959Z' : '';
+    ev.recurrence = ['RRULE:FREQ=WEEKLY;INTERVAL=' + cada + hasta];
+  }
+
   if (/^\d{1,2}:\d{2}$/.test(p.hora || '')) {
     const ini = sumarMinutos_(p.fecha, p.hora, 0), fin = sumarMinutos_(p.fecha, p.hora, Number(p.min) || 60);
     ev.start = { dateTime: ini, timeZone: TZ };
@@ -77,6 +84,7 @@ function reunion_(p) {
     try { actual = Calendar.Events.get('primary', String(p.id)); } catch (err) { actual = null; }
     if (actual && actual.status !== 'cancelled') {
       if (p.meet && !actual.hangoutLink) ev.conferenceData = pedirMeet;
+      if (!cada && actual.recurrence && actual.recurrence.length) ev.recurrence = [];
       hecho = Calendar.Events.patch(ev, 'primary', String(p.id), { sendUpdates: 'all', conferenceDataVersion: 1 });
     }
   }

@@ -275,7 +275,7 @@ const INF_EST_I=['Contactada','Negociando','Confirmada','Producto enviado','Publ
 const UGC_EST=['Contactada','Negociando','Confirmada','Producto enviado','Contenido entregado','Descartada'];
 const INF_F=[['nombre','Nombre *'],['usuario','Usuario','text','@usuario'],['red','Red','select',['Instagram','TikTok','YouTube','Otra']],['seguidores','Seguidores','int'],['tipo','Tipo','select',['Canje','Paga']],['estado','Estado','select',INF_EST_I],['resp','Quién la contacta','person'],['monto','Monto a pagar (ARS, solo pagas)','money'],['producto','Producto que recibe','text','Melena de León gummies'],['fechaEnvio','Fecha de envío del producto','date'],['codigo','Código de descuento','text','SOFI10'],['fechaPub','Fecha de publicación','date'],['entregables','Qué publica','textarea','1 reel + 3 historias'],['linkPub','Link de la publicación','url'],['contacto','Contacto (mail o WhatsApp)'],['notas','Notas','textarea']];
 const UGC_F=[['nombre','Nombre *'],['usuario','Usuario','text','@usuario'],['red','Red','select',['Instagram','TikTok','YouTube','Otra']],['tipo','Tipo','select',['Canje','Paga']],['estado','Estado','select',UGC_EST],['resp','Quién la contacta','person'],['monto','Monto a pagar (ARS, solo pagas)','money'],['producto','Producto que recibe','text','Ashwagandha gummies'],['fechaEnvio','Fecha de envío del producto','date'],['piezas','Qué entrega','text','3 videos verticales + 5 fotos'],['fechaEntrega','Fecha de entrega del contenido','date'],['derechos','Derechos de uso','select',['','Solo orgánico','Orgánico y Meta Ads','A definir']],['linkContenido','Link al contenido entregado (Drive)','url'],['contacto','Contacto (mail o WhatsApp)'],['notas','Notas','textarea']];
-const REU_F=[['titulo','Reunión *','text','Planificación de enero'],['fecha','Fecha','date'],['hora','Hora','time'],['duracion','Duración','select',['30 min','45 min','1 h','1 h 30','2 h']],['modo','Modalidad','select',['Meet','Presencial','Zoom','Llamada']],['invitados','Invitados','guests'],['otros','Otros invitados (mails separados por coma)','text','alguien@mail.com'],['link','Link de Meet (si está conectado Google, se crea solo al guardar)','url'],['temario','Temario','textarea'],['realizada','¿Ya se hizo?','select',['No','Sí']],['resumen','Resumen','textarea'],['decisiones','Decisiones','textarea'],['tareas','Tareas que salen (quién hace qué)','textarea']];
+const REU_F=[['titulo','Reunión *','text','Planificación de enero'],['fecha','Fecha (la primera, si se repite)','date'],['hora','Hora','time'],['repetir','¿Se repite?','select',['No','Todas las semanas','Cada 2 semanas']],['hasta','Repetir hasta (vacío = sin fecha de fin)','date'],['duracion','Duración','select',['30 min','45 min','1 h','1 h 30','2 h']],['modo','Modalidad','select',['Meet','Presencial','Zoom','Llamada']],['invitados','Invitados','guests'],['otros','Otros invitados (mails separados por coma)','text','alguien@mail.com'],['link','Link de Meet (si está conectado Google, se crea solo al guardar)','url'],['temario','Temario','textarea'],['realizada','¿Ya se hizo?','select',['No','Sí']],['resumen','Resumen','textarea'],['decisiones','Decisiones','textarea'],['tareas','Tareas que salen (quién hace qué)','textarea']];
 const DOC_F=[['nombre','Documento *','text','Catálogo Bloom Life'],['categoria','Categoría','select',['Influencers','Ventas','Marca','Producto','Prensa','Otro']],['descripcion','Para qué sirve','textarea'],['link','Link de Drive (opcional)','url'],['archivos','Archivo para descargar','files']];
 const DRIVE='https://drive.google.com/drive/folders/16pHchhRDw6R2LCjWMup_vgObkqbshNIH?usp=sharing';
 const ACC_F=[['plataforma','Plataforma','select',['Instagram','Facebook','TikTok','Meta Business Suite','Tienda o web','Mail de la marca','Canva','Notion','Trello','Otra']],['cuenta','Cuenta *','text','@bloomlife.arg'],['usuario','Usuario o mail de acceso'],['dondePass','Dónde está la contraseña','text','Gestor de contraseñas, pedírsela a…'],['admin','Quién administra'],['dosfa','El código 2FA le llega a'],['link','Link','url'],['notas','Notas','textarea']];
@@ -362,7 +362,8 @@ function resumenMes(ym){
  ['redes','disenos','ads'].forEach(k=>{arr(k).forEach(x=>{if(x.resp===me&&entregada(k,x)&&enMes(fEnt(x)))piezas.push({k,x,tipo:k==='redes'?(x.formato||'Otro'):k==='disenos'?(x.tipo||'Otro'):'Meta Ads'+(x.formatos?' · '+x.formatos:''),fecha:fEnt(x),n:+x.cantidad||1})})});
  piezas.sort((a,b)=>a.fecha.localeCompare(b.fecha));
  const acciones=arr('mkt').filter(x=>x.resp===me&&x.estado===M.mkt.est.at(-1)&&enMes(fEnt(x))).sort((a,b)=>fEnt(a).localeCompare(fEnt(b)));
- const reus=arr('reuniones').filter(r=>enMes(r.fecha)&&r.fecha<=hoy&&guests(r).some(m=>mails.has(String(m).toLowerCase()))&&!(r.ausentes||[]).some(a=>a.nombre===me)).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));
+ const hasta=[ym+'-31',hoy].sort()[0];
+ const reus=arr('reuniones').flatMap(r=>paso(r)?(()=>{const ya=instancias(r.id);return ocurr(r,ym+'-01',hasta).filter(d=>!ya.has(d)).map(d=>enFecha(r,d))})():[r]).filter(r=>enMes(r.fecha)&&r.fecha<=hoy&&guests(r).some(m=>mails.has(String(m).toLowerCase()))&&!(r.ausentes||[]).some(a=>a.nombre===me&&(!r._rep||a.fecha===r.fecha))).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));
  const porTipo={};piezas.forEach(x=>porTipo[x.tipo]=(porTipo[x.tipo]||0)+x.n);const totP=piezas.reduce((s,x)=>s+x.n,0);
  const pres=reus.filter(r=>r.modo==='Presencial'),onl=reus.filter(r=>r.modo!=='Presencial');
  const mins=rs=>rs.reduce((s,r)=>s+(DUR[r.duracion]||60),0);
@@ -571,7 +572,7 @@ function comentar(k,id){
 function vInicio(){
  const hoy=today(),mes=thisMonth();
  const prox=BOARD_KEYS.flatMap(k=>open(k).filter(x=>x.fecha).map(x=>({...x,k}))).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,8);
- const reu=arr('reuniones').filter(r=>r.realizada!=='Sí'&&(r.fecha||'')>=hoy).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||''))).slice(0,4);
+ const reu=arr('reuniones').filter(r=>paso(r)?!!proxima(r):r.realizada!=='Sí'&&(r.fecha||'')>=hoy).map(r=>enFecha(r,proxima(r))).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||''))).slice(0,4);
  const fInf=i=>(isU(i)?i.fechaEntrega:i.fechaPub)||'';
  const inf=arr('influencers').filter(i=>['Confirmada','Producto enviado'].includes(i.estado)).sort((a,b)=>(fInf(a)||'9').localeCompare(fInf(b)||'9')).slice(0,5);
  const mio=mine(),late=mio.filter(x=>x.fecha&&x.fecha<hoy).length;
@@ -588,7 +589,7 @@ function vInicio(){
  </div>
  <div class="grid g2">
   <div class="card">${add('Próximas entregas','data-pick')}${prox.length?`<div class="list">${prox.map(x=>`<div class="li click" data-open="${x.k}" data-id="${esc(x.id)}"><div><div class="t">${esc(x.titulo)}</div><div class="m">${M[x.k].tab} · ${esc(x.estado)}${x.resp?' · '+esc(x.resp):''}${(x.asigno||x.pide)?' · asignó '+esc(x.asigno||x.pide):''}</div></div><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="pill ${x.fecha<hoy?'s-late':''}">${fShort(x.fecha)}</span>${driveLink(x)}${burbuja(x.k,x)}</span></div>`).join('')}</div>`:'<p class="empty">Nada con fecha todavía. Cuando cargues piezas o pedidos con fecha de entrega, aparecen acá.</p>'}</div>
-  <div class="card">${add('Próximas reuniones','data-new="reuniones"')}${reu.length?`<div class="list">${reu.map(r=>`<div class="li click" data-open="reuniones" data-id="${esc(r.id)}"><div><div class="t">${esc(r.titulo)}</div><div class="m">${dow(r.fecha)} ${fLong(r.fecha)}${r.hora?' · '+esc(r.hora)+' h':''}${(r.ausentes||[]).length?' · no va: '+r.ausentes.map(x=>esc(x.nombre)).join(', '):''}</div></div>${safeUrl(r.link)?`<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener">Meet</a>`:`<span class="pill">${esc(r.modo||'')}</span>`}</div>`).join('')}</div>`:'<p class="empty">No hay reuniones agendadas.</p>'}</div>
+  <div class="card">${add('Próximas reuniones','data-new="reuniones"')}${reu.length?`<div class="list">${reu.map(r=>`<div class="li click" data-open="reuniones" data-id="${esc(r.id)}"><div><div class="t">${esc(r.titulo)}</div><div class="m">${dow(r.fecha)} ${fLong(r.fecha)}${r.hora?' · '+esc(r.hora)+' h':''}${paso(r)?' · ↻':''}${(()=>{const a=(r.ausentes||[]).filter(x=>!r._rep||x.fecha===r.fecha);return a.length?' · no va: '+a.map(x=>esc(x.nombre)).join(', '):''})()}</div></div>${safeUrl(r.link)?`<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener">Meet</a>`:`<span class="pill">${esc(r.modo||'')}</span>`}</div>`).join('')}</div>`:'<p class="empty">No hay reuniones agendadas.</p>'}</div>
   <div class="card">${add('Influencers y UGC por recibir','data-pickc')}${inf.length?`<div class="list">${inf.map(i=>`<div class="li click" data-open="influencers" data-id="${esc(i.id)}"><div><div class="t">${esc(i.nombre)}</div><div class="m">${isU(i)?'UGC':'Influencer'} · ${esc(i.tipo)} · ${esc(i.estado)}</div></div><span class="m">${fInf(i)?fShort(fInf(i)):'sin fecha'}</span></div>`).join('')}</div>`:'<p class="empty">Ninguna confirmada por ahora.</p>'}</div>
  </div>
  <div class="card" style="margin-top:16px"><div class="row between"><h2>Atajos</h2><button class="btn sm ghost" data-atajo>Agregar atajo</button></div><div class="row">${atajos.length?atajos.map(a=>`<a class="btn ghost" href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre)}</a>`).join(''):'<p class="empty">Todavía no hay atajos.</p>'}</div></div></div></div>`;
@@ -684,6 +685,18 @@ function pickCreadora(){
 
 /* ---------- REUNIONES ---------- */
 const DUR={'30 min':30,'45 min':45,'1 h':60,'1 h 30':90,'2 h':120};
+const REP={'Todas las semanas':7,'Cada 2 semanas':14};
+const paso=r=>r&&!r.serie?REP[r.repetir]||0:0;
+const diasEntre=(a,b)=>{const u=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((u(b)-u(a))/864e5)};
+/* Próxima fecha de una reunión desde `desde` (para las que se repiten); null si la serie ya terminó */
+function proxima(r,desde=today()){const st=paso(r);if(!st||!r.fecha)return r.fecha;let d=r.fecha;if(d<desde)d=addDays(d,Math.ceil(diasEntre(d,desde)/st)*st);return r.hasta&&d>r.hasta?null:d}
+/* Fechas de una serie entre a y b (inclusive) */
+function ocurr(r,a,b){const st=paso(r);if(!r.fecha)return[];if(!st)return r.fecha>=a&&r.fecha<=b?[r.fecha]:[];const out=[],fin=r.hasta&&r.hasta<b?r.hasta:b;for(let d=proxima({...r,hasta:''},a);d<=fin&&out.length<200;d=addDays(d,st))out.push(d);return out}
+/* Una reunión mostrada en una fecha: las que se repiten se ven con la fecha de esa vez y sus ausentes */
+const enFecha=(r,f)=>paso(r)?{...r,fecha:f,_rep:true}:r;
+const repTxt=r=>paso(r)?(r.repetir==='Cada 2 semanas'?'Cada 2 semanas':'Todas las semanas')+(r.hasta?' hasta el '+fLong(r.hasta):''):'';
+const instancias=id=>new Set(arr('reuniones').filter(x=>x.serie===id).map(x=>x.fecha));
+const rrule=r=>{const st=paso(r);return st?'RRULE:FREQ=WEEKLY;INTERVAL='+st/7+(r.hasta?';UNTIL='+r.hasta.replace(/-/g,'')+'T235959Z':''):''};
 const guests=r=>[...(Array.isArray(r.invitados)?r.invitados:[]),...String(r.otros||'').split(/[,;\s]+/).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x))];
 function gcal(r){
  const ymd=(r.fecha||today()).replace(/-/g,'');let dates;
@@ -691,28 +704,29 @@ function gcal(r){
   const f=x=>`${x.getFullYear()}${p2(x.getMonth()+1)}${p2(x.getDate())}T${p2(x.getHours())}${p2(x.getMinutes())}00`;dates=f(a)+'/'+f(b)}
  else dates=ymd+'/'+addDays(r.fecha||today(),1).replace(/-/g,'');
  const q=new URLSearchParams({action:'TEMPLATE',text:'Bloom Life · '+(r.titulo||'Reunión'),dates,ctz:'America/Argentina/Mendoza',details:(r.temario?'Temario:\n'+r.temario+'\n\n':'')+'Agendada desde el espacio del equipo Bloom Life.'});
- const g=guests(r);if(g.length)q.set('add',g.join(','));if(r.modo==='Presencial')q.set('location','Presencial');
+ const g=guests(r);if(g.length)q.set('add',g.join(','));if(rrule(r))q.set('recur',rrule(r));if(r.modo==='Presencial')q.set('location','Presencial');
  return 'https://calendar.google.com/calendar/render?'+q.toString();
 }
 function vReuniones(){
  const rs=arr('reuniones'),hoy=today();
- const pasada=r=>r.realizada==='Sí'||(r.fecha&&r.fecha<hoy);
- const ag=rs.filter(r=>!pasada(r)).sort((a,b)=>((a.fecha||'9')+(a.hora||'')).localeCompare((b.fecha||'9')+(b.hora||'')));
- const heAll=rs.filter(pasada).sort((a,b)=>((b.fecha||'')+(b.hora||'')).localeCompare((a.fecha||'')+(a.hora||'')));
+ const pasada=r=>paso(r)?!proxima(r):r.realizada==='Sí'||(r.fecha&&r.fecha<hoy);
+ const ag=rs.filter(r=>!pasada(r)).map(r=>enFecha(r,proxima(r))).sort((a,b)=>((a.fecha||'9')+(a.hora||'')).localeCompare((b.fecha||'9')+(b.hora||'')));
+ const virt=rs.filter(paso).flatMap(r=>{const ya=instancias(r.id);return ocurr(r,r.fecha,addDays(hoy,-1)).filter(d=>!ya.has(d)).slice(-8).map(d=>({...enFecha(r,d),_virt:true,resumen:'',decisiones:'',tareas:''}))});
+ const heAll=[...rs.filter(r=>!paso(r)&&pasada(r)),...virt].sort((a,b)=>((b.fecha||'')+(b.hora||'')).localeCompare((a.fecha||'')+(a.hora||'')));
  const he=S.histAll?heAll:heAll.slice(0,8);
  const date=r=>r.fecha?`<div class="d">${r.fecha.slice(8)}<small>${dow(r.fecha)} · ${MES[+r.fecha.slice(5,7)-1].slice(0,3)}</small></div>`:'<div class="d">–</div>';
  const ppl=r=>{const g=[...new Set(guests(r).map(who))];return g.length?g.map(esc).join(', '):''};
  return `<div class="row between"><div><h1 class="disp">Reuniones</h1><p class="sub">Las reuniones del equipo, con su Meet y quién no llega. Cuando termina una, dejá el resumen, las decisiones y las tareas.</p></div><button class="btn pri" data-new="reuniones">Agendar reunión</button></div>
  <div class="grid g2">
-  <div class="card"><h2>Agenda</h2>${ag.length?ag.map(r=>`<div class="meet">${date(r)}<div><div class="row between"><h3>${esc(r.titulo)}</h3><span class="pill">${esc(r.hora?r.hora+' h':'sin hora')}</span></div><div class="m">${esc(r.modo||'')}${r.duracion?' · '+esc(r.duracion):''}${ppl(r)?' · '+ppl(r):''}</div>${aus(r)}${r.temario?`<p class="pre">${esc(r.temario)}</p>`:''}
-   <div class="row" style="margin-top:8px">${safeUrl(r.link)?`<a class="btn sm pri" href="${esc(r.link)}" target="_blank" rel="noopener">Entrar al Meet</a>`:''}${r.origen==='google'||r.gcalId?'<span class="pill s-ok">En Google Calendar</span>':`${r.invitada==='Sí'?'<span class="pill s-ok">Invitación enviada</span>':''}<a class="btn sm ${r.invitada==='Sí'||safeUrl(r.link)?'ghost':'pri'}" href="${esc(gcal(r))}" target="_blank" rel="noopener" data-inv="${esc(r.id)}">${r.invitada==='Sí'?'Volver a abrir en Calendar':'Invitar por Google Calendar'}</a>`}<button class="btn sm ghost" data-aus="${esc(r.id)}">No voy a poder asistir</button><button class="btn sm ghost" data-open="reuniones" data-id="${esc(r.id)}">Editar</button></div>
+  <div class="card"><h2>Agenda</h2>${ag.length?ag.map(r=>`<div class="meet">${date(r)}<div><div class="row between"><h3>${esc(r.titulo)}</h3><span class="pill">${esc(r.hora?r.hora+' h':'sin hora')}</span></div>${paso(r)?`<div class="m">↻ ${esc(repTxt(r))}</div>`:''}<div class="m">${esc(r.modo||'')}${r.duracion?' · '+esc(r.duracion):''}${ppl(r)?' · '+ppl(r):''}</div>${aus(r)}${r.temario?`<p class="pre">${esc(r.temario)}</p>`:''}
+   <div class="row" style="margin-top:8px">${safeUrl(r.link)?`<a class="btn sm pri" href="${esc(r.link)}" target="_blank" rel="noopener">Entrar al Meet</a>`:''}${r.origen==='google'||r.gcalId?'<span class="pill s-ok">En Google Calendar</span>':`${r.invitada==='Sí'?'<span class="pill s-ok">Invitación enviada</span>':''}<a class="btn sm ${r.invitada==='Sí'||safeUrl(r.link)?'ghost':'pri'}" href="${esc(gcal(r))}" target="_blank" rel="noopener" data-inv="${esc(r.id)}">${r.invitada==='Sí'?'Volver a abrir en Calendar':'Invitar por Google Calendar'}</a>`}<button class="btn sm ghost" data-aus="${esc(r.id)}" data-f="${esc(r.fecha||'')}">No voy a poder asistir</button><button class="btn sm ghost" data-open="reuniones" data-id="${esc(r.id)}">Editar</button></div>
    ${r.origen!=='google'&&!r.gcalId&&r.invitada==='Sí'&&!safeUrl(r.link)&&r.modo==='Meet'?'<p class="hint">Pegá el link de Meet en “Editar” para que todos lo tengan a mano acá.</p>':''}</div></div>`).join(''):'<p class="empty">No hay reuniones agendadas.</p>'}</div>
-  <div class="card"><h2>Historial y resúmenes</h2>${he.length?he.map(r=>`<div class="meet click" data-open="reuniones" data-id="${esc(r.id)}">${date(r)}<div><div class="row between"><h3>${esc(r.titulo)}</h3>${r.resumen?'':'<button class="btn sm ghost" data-res="'+esc(r.id)+'">Cargar resumen</button>'}</div>${aus(r,true)}${r.resumen?`<p class="pre">${esc(r.resumen)}</p>`:'<p class="m" style="margin:4px 0 0">Sin resumen todavía.</p>'}${r.decisiones?`<p class="pre"><b>Decisiones:</b> ${esc(r.decisiones)}</p>`:''}${r.tareas?`<p class="pre"><b>Tareas:</b> ${esc(r.tareas)}</p>`:''}</div></div>`).join('')+(heAll.length>8?`<button class="btn sm ghost" data-hist style="margin-top:10px">${S.histAll?'Ver menos':'Ver las '+heAll.length+' reuniones'}</button>`:''):'<p class="empty">Las reuniones que ya pasaron quedan acá, con su resumen.</p>'}</div>
+  <div class="card"><h2>Historial y resúmenes</h2>${he.length?he.map(r=>`<div class="meet click" ${r._virt?`data-resv="${esc(r.id)}" data-f="${esc(r.fecha)}"`:`data-open="reuniones" data-id="${esc(r.id)}"`}>${date(r)}<div><div class="row between"><h3>${esc(r.titulo)}</h3>${r.resumen?'':r._virt?'<button class="btn sm ghost">Cargar resumen</button>':'<button class="btn sm ghost" data-res="'+esc(r.id)+'">Cargar resumen</button>'}</div>${aus(r,true)}${r.resumen?`<p class="pre">${esc(r.resumen)}</p>`:'<p class="m" style="margin:4px 0 0">Sin resumen todavía.</p>'}${r.decisiones?`<p class="pre"><b>Decisiones:</b> ${esc(r.decisiones)}</p>`:''}${r.tareas?`<p class="pre"><b>Tareas:</b> ${esc(r.tareas)}</p>`:''}</div></div>`).join('')+(heAll.length>8?`<button class="btn sm ghost" data-hist style="margin-top:10px">${S.histAll?'Ver menos':'Ver las '+heAll.length+' reuniones'}</button>`:''):'<p class="empty">Las reuniones que ya pasaron quedan acá, con su resumen.</p>'}</div>
  </div>`;
 }
-const aus=(r,ro)=>{const a=Array.isArray(r.ausentes)?r.ausentes:[];if(!a.length)return '';return `<div class="aus">${a.map((x,i)=>`<span class="pill s-late">No va: ${esc(x.nombre)}${x.motivo?' · '+esc(x.motivo):''}${ro?'':` <button class="x" data-unaus="${esc(r.id)}" data-i="${i}" aria-label="Quitar a ${esc(x.nombre)}">×</button>`}</span>`).join('')}</div>`};
-function noVoy(id){
- const r=S.reuniones[id];if(!r)return;const ya=new Set((r.ausentes||[]).map(x=>x.nombre));
+const aus=(r,ro)=>{const a=(Array.isArray(r.ausentes)?r.ausentes:[]).map((x,i)=>({...x,i})).filter(x=>!r._rep||x.fecha===r.fecha);if(!a.length)return '';return `<div class="aus">${a.map(x=>`<span class="pill s-late">No va: ${esc(x.nombre)}${x.motivo?' · '+esc(x.motivo):''}${ro?'':` <button class="x" data-unaus="${esc(r.id)}" data-i="${x.i}" aria-label="Quitar a ${esc(x.nombre)}">×</button>`}</span>`).join('')}</div>`};
+function noVoy(id,f){
+ const s=S.reuniones[id];if(!s)return;f=paso(s)?f||proxima(s):s.fecha;const r=enFecha(s,f);const ya=new Set((s.ausentes||[]).filter(x=>!paso(s)||x.fecha===f).map(x=>x.nombre));
  const names=(S.config.equipo?.lista||[]).map(x=>x.nombre).filter(n=>n&&!ya.has(n));
  $('#layer').innerHTML=`<div class="modal" id="mod"><div class="card" role="dialog" aria-modal="true" aria-label="No voy a poder asistir" style="max-width:460px"><h2>No voy a poder asistir</h2><p class="m" style="margin-top:-4px">${esc(r.titulo)} · ${dow(r.fecha)} ${fLong(r.fecha)}${r.hora?' · '+esc(r.hora)+' h':''}</p><form id="af"><div class="fg" style="grid-template-columns:1fr">
   <label class="f">¿Quién sos?<select id="a_n">${names.map(n=>`<option>${esc(n)}</option>`).join('')}<option value="__otro">Otra persona…</option></select></label>
@@ -723,7 +737,7 @@ function noVoy(id){
  $('#a_n').addEventListener('change',e=>{$('#a_ow').hidden=e.target.value!=='__otro'});
  $('#mod').addEventListener('click',e=>{if(e.target.id==='mod'||e.target.closest('[data-close]'))closeModal()});
  $('#af').addEventListener('submit',async e=>{e.preventDefault();let n=$('#a_n').value;if(n==='__otro')n=$('#a_o').value.trim();if(!n){toast('Escribí tu nombre');return}
-  try{await save('reuniones',id,{...r,ausentes:[...(r.ausentes||[]),{nombre:n,motivo:$('#a_m').value.trim()}]});closeModal();toast('Listo, el equipo ya sabe que no vas')}catch(err){}});
+  try{await save('reuniones',id,{...s,ausentes:[...(s.ausentes||[]),{nombre:n,motivo:$('#a_m').value.trim(),...(paso(s)?{fecha:f}:{})}]});closeModal();toast('Listo, el equipo ya sabe que no vas')}catch(err){}});
 }
 
 /* ---------- DOCUMENTOS ---------- */
@@ -839,13 +853,13 @@ function avisarPago(id,v,prev){
   mandar(quien,'Pago pendiente: '+v.nombre,mailHTML(`${v.nombre} ya ${v.estado==='Publicó'?'publicó':'entregó el contenido'}: falta hacerle el pago. Cuando lo hagas, tildá “Pagado” en la tabla.`,v.nombre+(v.monto?' · '+money(v.monto):''),[['Tipo',isU(v)?'UGC':'Influencer'],['Monto',v.monto?money(v.monto):''],['Contacto',v.contacto],['La cargó',v.resp]],v.notas||'',isU(v)?'ugc':'influencers'));
 }
 async function syncReunion(id,v,prev){
- if(!puenteOk()||!v.fecha)return;
- const keys=['titulo','fecha','hora','duracion','modo','invitados','otros','temario'];
- if(v.gcalId&&prev&&keys.every(k=>same(v[k],prev[k])))return;
- if(!v.gcalId&&v.fecha<today())return;
+ if(!puenteOk()||!v.fecha||v.serie)return;
+ const keys=['titulo','fecha','hora','duracion','modo','invitados','otros','temario','repetir','hasta'];
+ if(v.gcalId&&prev&&keys.every(k=>same(v[k]||'',prev[k]||'')))return;
+ if(!v.gcalId&&(proxima(v)||'')<today())return;
  const auto=!safeUrl(v.link)||v.meetAuto;
  toast('Agendando en Google Calendar…');
- const r=await puente({accion:'reunion',id:v.gcalId||'',titulo:'Bloom Life · '+(v.titulo||'Reunión'),fecha:v.fecha,hora:v.hora||'',min:DUR[v.duracion]||60,
+ const r=await puente({accion:'reunion',id:v.gcalId||'',titulo:'Bloom Life · '+(v.titulo||'Reunión'),fecha:v.fecha,hora:v.hora||'',min:DUR[v.duracion]||60,repetir:paso(v)/7,hasta:paso(v)?v.hasta||'':'',
   meet:v.modo==='Meet'&&auto,lugar:v.modo==='Presencial'?'Presencial':'',invitados:guests(v),
   descripcion:(v.temario?'Temario:\n'+v.temario+'\n\n':'')+'Agendada desde el espacio del equipo Bloom Life: '+REDIRECT+'#reuniones'});
  if(!r?.ok)return;
@@ -993,7 +1007,8 @@ document.addEventListener('click',async e=>{
  if(el=t.closest('[data-igtodo]')){S.igTodo=!S.igTodo;render();return}
  if(el=t.closest('[data-igign]')){const ig=S.config.instagram||{};await save('config','instagram',{...ig,ignorados:[...new Set([...(ig.ignorados||[]),el.dataset.igign])],sinTarea:(ig.sinTarea||[]).filter(x=>x.url!==el.dataset.igign)});toast('Listo, no vuelve a aparecer');return}
  if(el=t.closest('[data-ptest]')){if(!puenteOk()){toast('Primero pegá el link del puente y guardá');return}const r=await puente({accion:'probar'});if(r?.ok)toast('Conectado con Google: '+(r.cuenta||'ok'));return}
- if(el=t.closest('[data-aus]')){noVoy(el.dataset.aus);return}
+ if(el=t.closest('[data-aus]')){noVoy(el.dataset.aus,el.dataset.f);return}
+ if(el=t.closest('[data-resv]')){e.stopPropagation();const r=S.reuniones[el.dataset.resv],f=el.dataset.f;if(r){const keep=['titulo','hora','duracion','modo','invitados','otros','link','temario'];const v={};keep.forEach(k=>{if(r[k]!=null)v[k]=r[k]});edit('reuniones',null,{...v,fecha:f,repetir:'No',hasta:'',serie:r.id,realizada:'Sí',ausentes:(r.ausentes||[]).filter(x=>x.fecha===f).map(({nombre,motivo})=>({nombre,motivo}))})}return}
  if(el=t.closest('[data-unaus]')){e.stopPropagation();const r=S.reuniones[el.dataset.unaus];if(r){const a=[...(r.ausentes||[])];a.splice(+el.dataset.i,1);await save('reuniones',el.dataset.unaus,{...r,ausentes:a})}return}
  if(el=t.closest('[data-hist]')){S.histAll=!S.histAll;render();return}
  if(el=t.closest('[data-res]')){e.stopPropagation();edit('reuniones',el.dataset.res,{realizada:'Sí'});return}

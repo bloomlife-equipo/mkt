@@ -245,9 +245,9 @@ const CLAIM_WORDS=[[/\bcur(a|ar|as|an|ó|ación)\b/i,'cura'],[/\btrat(a|ar|amien
 /* Módulos tipo tablero: [clave, etiqueta, tipo, opciones o placeholder] */
 const M={
  redes:{tab:'Redes',titulo:'Gráfica para redes',sub:'Carruseles, historias, reels y posts del mes: qué falta y qué ya está hecho.',nuevo:'Nueva pieza',est:['Pendiente','Hecho'],
-  f:[['titulo','Pieza *','text','Carrusel Reishi · noches sin dormir'],['formato','Formato','select',['Carrusel','Historia','Reel','Post','Portada de reel','Destacada','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['publica','Fecha de publicación','date'],['igUrl','Link de Instagram (se completa solo al publicar)','url'],['link','Link de Drive','url'],['detalle','Comentarios','textarea'],['archivos','Archivos','files'],['coment','Comentarios del equipo','comments']]},
+  f:[['titulo','Pieza *','text','Carrusel Reishi · noches sin dormir'],['formato','Formato','select',['Carrusel','Historia','Reel','Post','Portada de reel','Destacada','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['resp2','También lo hace','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['publica','Fecha de publicación','date'],['igUrl','Link de Instagram (se completa solo al publicar)','url'],['link','Link de Drive','url'],['detalle','Comentarios','textarea'],['archivos','Archivos','files'],['coment','Comentarios del equipo','comments']]},
  disenos:{tab:'Diseños',titulo:'Diseños aparte',sub:'Todo lo que no es feed: catálogo, PDF para influencers, impresiones, etiquetas, presentaciones.',nuevo:'Nuevo diseño',est:['Pendiente','En proceso','Hecho'],
-  f:[['titulo','Diseño *','text','Catálogo de verano'],['tipo','Tipo','select',['Catálogo','PDF para influencers','Impresión','Etiqueta o packaging','Presentación','Evento','Web o tienda','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['medidas','Medidas o formato','text','A4, 10×15 cm, 1080×1350…'],['link','Link de Drive','url'],['detalle','Detalle del pedido','textarea'],['archivos','Archivos','files'],['coment','Comentarios del equipo','comments']]},
+  f:[['titulo','Diseño *','text','Catálogo de verano'],['tipo','Tipo','select',['Catálogo','PDF para influencers','Impresión','Etiqueta o packaging','Presentación','Evento','Web o tienda','Otro']],['cantidad','Cantidad de placas','int'],['producto','Producto','select',PROD],['estado','Estado','select'],['resp','Responsable','person'],['resp2','También lo hace','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['medidas','Medidas o formato','text','A4, 10×15 cm, 1080×1350…'],['link','Link de Drive','url'],['detalle','Detalle del pedido','textarea'],['archivos','Archivos','files'],['coment','Comentarios del equipo','comments']]},
  ads:{tab:'Meta Ads',titulo:'Placas para Meta Ads',drive:'https://drive.google.com/drive/folders/1K7kc-HA1Qs6EGz4_ujKqrxctA_JHQgSz?usp=drive_link',sub:'El recorrido de cada pedido: Sergio o Seba piden, Lu arma el copy, Vicky diseña, Lu aprueba, se sube a Meta y vuelven las métricas.',nuevo:'Nuevo pedido',
   est:['Pedido','En diseño','Para aprobar','Aprobado','En pauta','Con métricas'],fin:'Para aprobar',
   paso:{'Pedido':'Lu arma el copy y los textos','En diseño':'Vicky diseña','Para aprobar':'Lu revisa y aprueba','Aprobado':'Sergio o Seba lo suben a Meta','En pauta':'Corriendo · faltan métricas','Con métricas':'Con feedback del rendimiento'},
@@ -257,9 +257,16 @@ const M={
    ['_h','4 · Aprobación · Lu','head'],['claims','Revisión de claims','claims'],
    ['_h','5 · Pauta y resultados · Sergio o Seba','head'],['enPauta','Subido a Meta el','date'],['rend','Rendimiento','select',['','Muy bueno','Bueno','Regular','Malo']],['mejor','Placas que mejor funcionaron','text','Placa 2 y placa 5'],['metricas','Métricas y feedback','textarea'],['coment','Comentarios del equipo','comments']]},
  mkt:{tab:'Marketing',titulo:'Acciones de marketing',sub:'Lanzamientos, promos, mails, colaboraciones y eventos: lo que hay que mover y lo que ya se hizo.',nuevo:'Nueva acción',est:['Pendiente','En curso','Hecha'],
-  f:[['titulo','Acción *','text','Lanzamiento creatina + colágeno'],['tipo','Tipo','select',['Lanzamiento','Promo o descuento','Email','Colaboración','Evento','Contenido','Web o tienda','Otro']],['estado','Estado','select'],['resp','Responsable','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['link','Link','url'],['detalle','Detalle','textarea'],['coment','Comentarios del equipo','comments']]}
+  f:[['titulo','Acción *','text','Lanzamiento creatina + colágeno'],['tipo','Tipo','select',['Lanzamiento','Promo o descuento','Email','Colaboración','Evento','Contenido','Web o tienda','Otro']],['estado','Estado','select'],['resp','Responsable','person'],['resp2','También lo hace','person'],['asigno','Asignada por','person'],['fechaAsig','Fecha de asignación','date'],['fecha','Deadline','date'],['link','Link','url'],['detalle','Detalle','textarea'],['coment','Comentarios del equipo','comments']]}
 };
 const BOARD_KEYS=Object.keys(M);
+/* Una tarea puede tener dos personas: resp y resp2 ("También lo hace"). Cuenta para las dos. */
+const esDe=(x,p)=>!!p&&(x.resp===p||x.resp2===p);
+const respTxt=x=>[x.resp,x.resp2].filter(Boolean).filter((n,i,a)=>a.indexOf(n)===i).join(' y ');
+/* Meta Ads: el copy está listo cuando el pedido pasó de "Pedido"; cuenta para quien lo escribe (revisa) */
+const copyHecho=x=>M.ads.est.indexOf(x.estado)>0;
+const copyFecha=x=>x.copyListo||(x.actualizado||'').slice(0,10);
+const revisaDe=x=>x.revisa||'Lucía';
 const eIdx=(k,x)=>M[k].est.indexOf(x.estado);
 const finIdx=k=>M[k].est.indexOf(M[k].fin||M[k].est.at(-1));
 const entregada=(k,x)=>eIdx(k,x)>=finIdx(k);
@@ -298,6 +305,7 @@ async function save(col,id,data){
  data={...data,actualizado:now,editadoPor:S.me||S.user||data.editadoPor||''};
  if(M[col]){if(entregada(col,data)){if(!data.entregado)data.entregado=today()}else if(data.entregado){delete data.entregado}}
  if(col==='ads'&&data.estado==='En pauta'&&!data.enPauta)data.enPauta=today();
+ if(col==='ads'){if(M.ads.est.indexOf(data.estado)>0){if(!data.copyListo)data.copyListo=today()}else if(data.copyListo)delete data.copyListo}
  if(!S[col][id]&&!data.creadoPor){data.creadoPor=data.editadoPor;data.creado=now}
  if(!S.db){S[col][id]=data;render();return}
  const {error}=await S.db.from('registros').upsert({coleccion:col,id,data,actualizado:new Date().toISOString()});
@@ -359,9 +367,10 @@ function resumenMes(ym){
  const p=(S.config.equipo?.lista||[]).find(x=>x.nombre===me)||{};
  const mails=new Set([p.mail,...(p.otros||[])].filter(Boolean).map(x=>x.toLowerCase()));
  const piezas=[];
- ['redes','disenos','ads'].forEach(k=>{arr(k).forEach(x=>{if(x.resp===me&&entregada(k,x)&&enMes(fEnt(x)))piezas.push({k,x,tipo:k==='redes'?(x.formato||'Otro'):k==='disenos'?(x.tipo||'Otro'):'Meta Ads'+(x.formatos?' · '+x.formatos:''),fecha:fEnt(x),n:+x.cantidad||1})})});
+ ['redes','disenos','ads'].forEach(k=>{arr(k).forEach(x=>{if((k==='ads'?x.resp===me:esDe(x,me))&&entregada(k,x)&&enMes(fEnt(x)))piezas.push({k,x,tipo:k==='redes'?(x.formato||'Otro'):k==='disenos'?(x.tipo||'Otro'):'Meta Ads'+(x.formatos?' · '+x.formatos:''),fecha:fEnt(x),n:+x.cantidad||1})})});
+ arr('ads').forEach(x=>{if(revisaDe(x)===me&&copyHecho(x)&&enMes(copyFecha(x)))piezas.push({k:'ads',x,tipo:'Meta Ads · copy',fecha:copyFecha(x),n:+x.cantidad||1})});
  piezas.sort((a,b)=>a.fecha.localeCompare(b.fecha));
- const acciones=arr('mkt').filter(x=>x.resp===me&&x.estado===M.mkt.est.at(-1)&&enMes(fEnt(x))).sort((a,b)=>fEnt(a).localeCompare(fEnt(b)));
+ const acciones=arr('mkt').filter(x=>esDe(x,me)&&x.estado===M.mkt.est.at(-1)&&enMes(fEnt(x))).sort((a,b)=>fEnt(a).localeCompare(fEnt(b)));
  const hasta=[ym+'-31',hoy].sort()[0];
  const reus=arr('reuniones').flatMap(r=>paso(r)?(()=>{const ya=instancias(r.id);return ocurr(r,ym+'-01',hasta).filter(d=>!ya.has(d)).map(d=>enFecha(r,d))})():[r]).filter(r=>enMes(r.fecha)&&r.fecha<=hoy&&guests(r).some(m=>mails.has(String(m).toLowerCase()))&&!(r.ausentes||[]).some(a=>a.nombre===me&&(!r._rep||a.fecha===r.fecha))).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));
  const porTipo={};piezas.forEach(x=>porTipo[x.tipo]=(porTipo[x.tipo]||0)+x.n);const totP=piezas.reduce((s,x)=>s+x.n,0);
@@ -377,7 +386,7 @@ function resumenHTML(R){
  <h3 style="margin-top:16px">Detalle de lo entregado</h3><div class="tbl"><table><thead><tr><th>Fecha</th><th>Pieza</th><th>Tipo</th><th class="num">Cant.</th></tr></thead><tbody>${R.piezas.map(({x,tipo,fecha,n})=>`<tr><td style="white-space:nowrap">${fShort(fecha)}</td><td>${esc(x.titulo)}${x.producto?`<div class="m">${esc(x.producto)}</div>`:''}</td><td>${esc(tipo)}</td><td class="num">${n}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No hay piezas tuyas marcadas como entregadas en este mes.</p>'}
  ${R.acciones.length?`<h3 style="margin-top:16px">Acciones de marketing</h3><ul>${R.acciones.map(a=>`<li>${fShort(fEnt(a))} · ${esc(a.titulo)}</li>`).join('')}</ul>`:''}
  <h3 style="margin-top:16px">Reuniones</h3>${R.reus.length?`<div class="tbl"><table><thead><tr><th>Fecha</th><th>Reunión</th><th>Modalidad</th><th class="num">Duración</th></tr></thead><tbody>${R.reus.map(r=>`<tr><td style="white-space:nowrap">${fShort(r.fecha)}</td><td>${esc(r.titulo)}</td><td>${r.modo==='Presencial'?'Presencial':'Online'}</td><td class="num">${esc(r.duracion||'1 h')}</td></tr>`).join('')}</tbody></table></div><p class="m">Online: ${R.onl} (${esc(minTxt(R.minOnl))}) · Presenciales: ${R.pres} (${esc(minTxt(R.minPres))})</p>`:'<p class="empty">No hay reuniones del mes con tu mail invitado.</p>'}
- <p class="hint">Cuenta como entregado lo que tiene tu nombre en Responsable y está en Hecho, o en Meta Ads ya pasó a Para aprobar.</p></div>`;
+ <p class="hint">Cuenta como entregado lo que tiene tu nombre en Responsable o en "También lo hace" y está en Hecho (si son dos personas, suma para las dos). En Meta Ads, el diseño cuenta para quien diseña cuando pasa a Para aprobar, y el copy cuenta para quien lo arma (Copy y aprobación) cuando el pedido pasa de Pedido a En diseño, con las placas del pedido.</p></div>`;
 }
 function resumenTexto(R){
  const L=[`Resumen de trabajo · Bloom Life · ${fMes(R.ym).replace(/^./,c=>c.toUpperCase())}`,`${R.me}`,'',`Placas entregadas: ${R.totP}`,...R.porTipo.map(([k,n])=>`• ${k}: ${n}`),'',`Reuniones: ${R.reus.length} (${R.onl} online · ${R.pres} presenciales) · ${minTxt(R.minOnl+R.minPres)}`];
@@ -402,13 +411,14 @@ function mine(){
  const me=S.me,out=[];if(!me)return out;
  BOARD_KEYS.forEach(k=>{const last=M[k].est.at(-1);arr(k).forEach(x=>{if(x.estado===last)return;
   if(k==='ads'){if(adsDueno(x)===me)out.push({k,x,why:'Meta Ads · '+ADS_QUE[x.estado],fecha:x.estado==='En pauta'?(x.enPauta?addDays(x.enPauta,5):''):x.estado==='Aprobado'?'':(x.fecha||'')});return}
-  if(x.resp===me)out.push({k,x,why:tabName(k),fecha:x.fecha||''})})});
+  if(esDe(x,me))out.push({k,x,why:tabName(k),fecha:x.fecha||''})})});
  arr('influencers').filter(i=>i.resp===me&&!['Publicó','Contenido entregado','Descartada'].includes(i.estado)).forEach(i=>out.push({k:'influencers',x:i,why:isU(i)?'UGC':'Influencers',fecha:(isU(i)?i.fechaEntrega:i.fechaPub)||''}));
  return out;
 }
 function mineDone(){
  const me=S.me,out=[];if(!me)return out;
- BOARD_KEYS.forEach(k=>{arr(k).forEach(x=>{if(entregada(k,x)&&x.resp===me)out.push({k,x,why:tabName(k),fecha:x.entregado||x.fecha||x.publica||''})})});
+ BOARD_KEYS.forEach(k=>{arr(k).forEach(x=>{if(entregada(k,x)&&esDe(x,me))out.push({k,x,why:tabName(k),fecha:x.entregado||x.fecha||x.publica||''})})});
+ arr('ads').forEach(x=>{if(revisaDe(x)===me&&copyHecho(x))out.push({k:'ads',x,why:'Meta Ads · copy'+(x.cantidad?' · '+x.cantidad+' placas':''),fecha:copyFecha(x)})});
  arr('influencers').filter(i=>i.resp===me&&['Publicó','Contenido entregado'].includes(i.estado)).forEach(i=>out.push({k:'influencers',x:i,why:isU(i)?'UGC':'Influencers',fecha:(isU(i)?i.fechaEntrega:i.fechaPub)||''}));
  return out.sort((a,b)=>((b.fecha||'')+(b.x.actualizado||'')).localeCompare((a.fecha||'')+(a.x.actualizado||'')));
 }
@@ -441,8 +451,12 @@ function asignadasDe(p,ym){
  const mesDe=(hecha,fin,fecha)=>{if(hecha)return (fin||fecha||'').slice(0,7);const f=(fecha||'').slice(0,7);return f&&f>hoy?f:hoy};
  const push=(k,x,hecha,fin,fecha,why)=>{const m=mesDe(hecha,fin,fecha),atr=!hecha&&fecha&&fecha.slice(0,7)===ym&&ym<hoy;if(m===ym||atr)out.push({asig:true,k,id:x.id,texto:x.titulo||x.nombre||'(sin título)',hecha,fecha,fin,why,asigno:x.asigno||x.pide||'',estado:x.estado||'',chk:CHK_BOARDS.includes(k)})};
  BOARD_KEYS.forEach(k=>arr(k).forEach(x=>{
-  if(k==='ads'){const done=entregada('ads',x);if(x.resp===p)push(k,x,done,x.entregado,x.fecha,'Meta Ads');else if(!done&&adsDueno(x)===p)push(k,x,false,'',x.fecha,'Meta Ads · '+(ADS_QUE[x.estado]||x.estado));return}
-  if(x.resp!==p)return;push(k,x,x.estado===M[k].est.at(-1),x.entregado||(x.actualizado||'').slice(0,10),x.fecha,tabName(k))}));
+  if(k==='ads'){const done=entregada('ads',x),i=eIdx('ads',x),esRev=revisaDe(x)===p;
+   if(x.resp===p)push(k,x,done,x.entregado,x.fecha,'Meta Ads');
+   if(esRev){push(k,x,copyHecho(x),copyFecha(x),x.fecha,'Meta Ads · copy y textos');
+    if(i>=M.ads.est.indexOf('Para aprobar'))push(k,x,i>=M.ads.est.indexOf('Aprobado'),(x.actualizado||'').slice(0,10),x.fecha,'Meta Ads · revisar y aprobar')}
+   if(x.resp!==p&&!esRev&&!done&&adsDueno(x)===p)push(k,x,false,'',x.fecha,'Meta Ads · '+(ADS_QUE[x.estado]||x.estado));return}
+  if(!esDe(x,p))return;push(k,x,x.estado===M[k].est.at(-1),x.entregado||(x.actualizado||'').slice(0,10),x.fecha,tabName(k))}));
  arr('influencers').filter(i=>i.resp===p&&i.estado!=='Descartada').forEach(i=>{const u=isU(i),done=['Publicó','Contenido entregado'].includes(i.estado),f=(u?i.fechaEntrega:i.fechaPub)||'';push('influencers',i,done,f||(i.actualizado||'').slice(0,10),f,u?'UGC':'Influencers')});
  return out;
 }
@@ -552,7 +566,7 @@ function editAtajos(){
 }
 function driveLink(x){const u=safeUrl(x.link);if(!u)return '';const d=/drive\.google|docs\.google/.test(u)?'Drive':/canva\./.test(u)?'Canva':'Link';return `<a class="dlink" href="${esc(u)}" target="_blank" rel="noopener" title="Abrir ${d} en otra pestaña">${d} <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`}
 function burbuja(k,x){if(!M[k]||!M[k].f.some(f=>f[0]==='coment'))return '';const n=(x.coment||[]).length;return `<button class="bub${n?' has':''}" data-com="${k}" data-id="${esc(x.id)}" aria-label="Comentarios${n?' ('+n+')':''}" title="Comentarios"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/></svg>${n?`<span>${n}</span>`:''}</button>`}
-function involucrados(k,x){return [...new Set(k==='ads'?[x.resp,x.revisa||'Lucía',x.asigno||x.pide]:[x.resp,x.asigno||x.pide])].filter(n=>n&&n!==S.me)}
+function involucrados(k,x){return [...new Set(k==='ads'?[x.resp,x.revisa||'Lucía',x.asigno||x.pide]:[x.resp,x.resp2,x.asigno||x.pide])].filter(n=>n&&n!==S.me)}
 function comentar(k,id){
  if(!S.me&&!S.user){quienSos(()=>comentar(k,id));return}
  const draw=()=>{const x=S[k][id];if(!x){closeModal();return}const cs=x.coment||[],inv=involucrados(k,x);
@@ -600,7 +614,7 @@ function vBoard(k){
  const C=M[k],hoy=today(),last=C.est.at(-1);
  const hasProd=C.f.some(f=>f[0]==='producto');
  const fr=S.fil[k+'_resp']||'',fp=S.fil[k+'_prod']||'';
- const items=arr(k).filter(x=>(!fr||(fr==='__none'?!x.resp:x.resp===fr))&&(!fp||prodBase(x.producto)===fp));
+ const items=arr(k).filter(x=>(!fr||(fr==='__none'?!x.resp:esDe(x,fr)))&&(!fp||prodBase(x.producto)===fp));
  const opt=(v,l,cur)=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(l)}</option>`;
  const fils=`<div class="fils"><label class="fil"><select data-fil="${k}_resp" aria-label="Filtrar por responsable">${opt('','Todas las personas',fr)}${NAMES().map(n=>opt(n,n,fr)).join('')}${opt('__none','Sin responsable',fr)}</select></label>${hasProd?`<label class="fil"><select data-fil="${k}_prod" aria-label="Filtrar por producto">${opt('','Todos los productos',fp)}${[...new Set(PROD.filter(Boolean).map(prodBase))].map(p=>opt(p,p,fp)).join('')}</select></label>`:''}${fr||fp?`<button class="btn sm ghost" data-clrfil="${k}">Limpiar filtros</button>`:''}</div>`;
  return `<div class="row between"><div><h1 class="disp">${C.titulo}</h1><p class="sub">${C.sub}</p></div><div class="row">${C.drive?`<a class="btn" href="${esc(C.drive)}" target="_blank" rel="noopener">Carpeta de Drive de Meta</a>`:''}<button class="btn pri" data-new="${k}">${C.nuevo}</button></div></div>
@@ -608,7 +622,7 @@ function vBoard(k){
   const xs=items.filter(x=>x.estado===st).sort((a,b)=>st===last?(b.fecha||'').localeCompare(a.fecha||''):(a.fecha||'9').localeCompare(b.fecha||'9'));
   return `<div class="col"><h3><span><i style="${st===last?'background:var(--ok)':i===0?'background:var(--butter)':''}"></i>${st}</span><span class="m">${xs.length}</span></h3>${C.paso?`<p class="paso">${esc(C.paso[st]||'')}</p>`:''}${xs.map(x=>{
    const img=(x.archivos||[]).find(f=>/^image\//.test(f.type||''));const iu=img?fileUrl(img.id):'';
-   const late=x.fecha&&x.fecha<hoy&&abierta(k,x);const quien=k==='ads'?adsDueno(x):x.resp;
+   const late=x.fecha&&x.fecha<hoy&&abierta(k,x);const quien=k==='ads'?adsDueno(x):respTxt(x);
    const cl=k==='ads'&&eIdx(k,x)<M.ads.est.indexOf('Aprobado')?(x.claims?.ok?'<span class="pill s-ok">Claims ✓</span>':st==='Para aprobar'?'<span class="pill s-warn">Revisar claims</span>':''):'';
    return `<div class="pcard" data-open="${k}" data-id="${esc(x.id)}">${iu?`<img src="${esc(iu)}" alt="" loading="lazy">`:''}<div class="t">${esc(x.titulo)}</div><div class="m">${[x.formato||x.tipo||x.campana,x.producto].filter(Boolean).map(esc).join(' · ')}</div>${(x.asigno||x.pide)?`<div class="m asg">Asignó: <b>${esc(x.asigno||x.pide)}</b>${x.fechaAsig?' · '+fShort(x.fechaAsig):''}</div>`:''}${x.igUrl?`<div class="igm"><a href="${esc(safeUrl(x.igUrl))}" target="_blank" rel="noopener">En Instagram</a>${x.igMet?' · '+esc(igMetTxt(x.igMet)):''}</div>`:''}
     <div class="row between" style="margin-top:8px"><span class="row" style="gap:6px">${x.fecha?`<span class="pill ${late?'s-late':''}">${fShort(x.fecha)}</span>`:''}${quien?`<span class="who-pill">${esc(quien)}</span>`:''}${cl}${k==='ads'&&x.rend?`<span class="pill ${['Muy bueno','Bueno'].includes(x.rend)?'s-ok':'s-warn'}">${esc(x.rend)}</span>`:''}</span><span class="row" style="gap:4px">${driveLink(x)}${burbuja(k,x)}${i>0?`<button class="btn sm ghost" data-mv="-1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Volver a ${C.est[i-1]}">←</button>`:''}${i<C.est.length-1?`<button class="btn sm ghost" data-mv="1" data-k="${k}" data-id="${esc(x.id)}" aria-label="Pasar a ${C.est[i+1]}">→</button>`:''}</span></div></div>`}).join('')||'<p class="empty" style="font-size:13px">Nada acá.</p>'}</div>`}).join('')}</div>${k==='redes'?vCronograma():''}`;
@@ -824,12 +838,15 @@ function avisarAds(v,prev){
 function avisarTarea(col,id,v,prev){
  if(!puenteOk())return;
  const yo=S.me||'Alguien del equipo',ya=new Set([S.me]),flujo=new Set();
- const filas=[['Sección',M[col].tab],['Estado',v.estado],['Responsable',col==='ads'?(adsDueno(v)||v.resp):v.resp],['Asignada por',v.asigno||v.pide],['Deadline',v.fecha?dow(v.fecha)+' '+fLong(v.fecha):''],['Producto',v.producto],['Link de Drive',v.link]];
+ const filas=[['Sección',M[col].tab],['Estado',v.estado],['Responsable',col==='ads'?(adsDueno(v)||v.resp):respTxt(v)],['Asignada por',v.asigno||v.pide],['Deadline',v.fecha?dow(v.fecha)+' '+fLong(v.fecha):''],['Producto',v.producto],['Link de Drive',v.link]];
  if(col==='ads')avisarAds(v,prev).forEach(n=>{ya.add(n);flujo.add(n)});
  // nueva tarea o cambio de responsable: aviso propio a quien la recibe
  if(v.resp&&v.resp!==(prev?.resp||'')&&v.resp!==(v.asigno||v.pide||S.me)&&!flujo.has(v.resp)&&!(col==='ads'&&v.estado==='Pedido')){
   mandar(v.resp,'Nueva tarea: '+v.titulo,mailHTML(`${v.asigno||yo} te asignó una tarea.`,v.titulo,filas,v.detalle||v.pedido||v.copy||'',col));ya.add(v.resp)}
- if(!prev){const a=v.asigno||v.pide;if(a&&!ya.has(a)&&a!==v.resp){mandar(a,'Tarea cargada: '+v.titulo,mailHTML(`${yo} cargó una tarea que figura como pedida por vos.`,v.titulo,filas,v.detalle||v.pedido||'',col))}return}
+ // la segunda persona (También lo hace) recibe el mismo aviso
+ if(col!=='ads'&&v.resp2&&v.resp2!==(prev?.resp2||'')&&v.resp2!==(v.asigno||v.pide||S.me)&&!ya.has(v.resp2)){
+  mandar(v.resp2,'Nueva tarea: '+v.titulo,mailHTML(`${v.asigno||yo} te asignó una tarea${v.resp&&v.resp!==v.resp2?' junto con '+v.resp:''}.`,v.titulo,filas,v.detalle||v.pedido||v.copy||'',col));ya.add(v.resp2)}
+ if(!prev){const a=v.asigno||v.pide;if(a&&!ya.has(a)&&a!==v.resp&&a!==v.resp2){mandar(a,'Tarea cargada: '+v.titulo,mailHTML(`${yo} cargó una tarea que figura como pedida por vos.`,v.titulo,filas,v.detalle||v.pedido||'',col))}return}
  // novedades sobre una tarea existente
  const ev=[];let texto='';
  if(prev.estado!==v.estado)ev.push(entregada(col,v)&&!entregada(col,prev)?`la marcó como “${v.estado}”`:`la pasó de “${prev.estado}” a “${v.estado}”`);
@@ -843,7 +860,7 @@ function avisarTarea(col,id,v,prev){
   const txt=nc.map(c=>c.texto).join('\n\n');
   [...men].filter(n=>n&&n!==quien&&n!==S.me).forEach(n=>{ya.add(n);mandar(n,'Te mencionaron en: '+v.titulo,mailHTML(`${quien} te mencionó en un comentario de la tarea.`,v.titulo,filas,txt,col))})}
  if(!ev.length)return;
- const inv=new Set(col==='ads'?[v.resp,v.revisa||'Lucía']:[v.resp,v.asigno||v.pide]);
+ const inv=new Set(col==='ads'?[v.resp,v.revisa||'Lucía']:[v.resp,v.resp2,v.asigno||v.pide]);
  [...inv].filter(n=>n&&!ya.has(n)&&n!==quien).forEach(n=>mandar(n,'Novedades en: '+v.titulo,mailHTML(`${quien} ${ev.join(', ')}.`,v.titulo,filas,'',col)));
 }
 function avisarPago(id,v,prev){
